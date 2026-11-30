@@ -67,6 +67,8 @@ export interface Tournament {
   entryFee?: number; matchDurationMinutes: number; minRestMinutes: number; courtStaggerMinutes: number;
   splitThreshold: number; scoringFormat: string; primaryColor: string; publicVisible: boolean; courtIds: string[];
   days: Day[]; categories: Category[]; sponsors: Sponsor[];
+  /** Guía de configuración terminada (si no, el panel la abre al entrar al torneo). */
+  setupCompleted?: boolean;
   /** Duración por franjas horarias (vacío = la general o la de cada categoría en todo el torneo). */
   durationBands?: DurationBand[];
   /** Pistas por tramos horarios (vacío = el número de pistas de cada día). */

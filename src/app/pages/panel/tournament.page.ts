@@ -16,6 +16,7 @@ import { SponsorsTabComponent } from './sponsors-tab.component';
 import { DrawStatusComponent } from './draw-status.component';
 import { ExportMenuComponent } from './export-menu.component';
 import { QrDialogComponent } from './qr-dialog.component';
+import { SetupGuideComponent } from './setup-guide.component';
 import { CourtsTabComponent } from './courts-tab.component';
 import { PaymentsTabComponent } from './payments-tab.component';
 import { ConflictsDialogComponent, NoSlotMatch } from './conflicts-dialog.component';
@@ -29,7 +30,7 @@ const REFRESH_MS = 30_000;
 @Component({
   selector: 'mp-tournament',
   imports: [LoadingComponent, RouterLink, SettingsTabComponent, CategoriesTabComponent, PairsTabComponent, DrawsTabComponent,
-    ScheduleComponent, SponsorsTabComponent, MatchDialogComponent, DrawStatusComponent, ExportMenuComponent, CourtsTabComponent, ConflictsDialogComponent, PaymentsTabComponent, QrDialogComponent],
+    ScheduleComponent, SponsorsTabComponent, MatchDialogComponent, DrawStatusComponent, ExportMenuComponent, CourtsTabComponent, ConflictsDialogComponent, PaymentsTabComponent, QrDialogComponent, SetupGuideComponent],
   template: `
     <div class="page">
       @if (t(); as tt) {
@@ -89,7 +90,7 @@ const REFRESH_MS = 30_000;
 
         @switch (tab()) {
           @case ('courts') { @if (board(); as b) { <mp-courts-tab [board]="b" (changed)="reload()" (matchClick)="selected.set($event)" /> } }
-          @case ('settings') { <mp-settings-tab [t]="tt" [club]="club()" (changed)="reload()" (unsaved)="unsaved.set($event)" /> }
+          @case ('settings') { <mp-settings-tab [t]="tt" [club]="club()" (changed)="reload()" (unsaved)="unsaved.set($event)" (openGuide)="guide.set(true)" /> }
           @case ('categories') { <mp-categories-tab [t]="tt" (changed)="reload()" /> }
           @case ('pairs') { <mp-pairs-tab [t]="tt" [open]="pairToOpen()" (opened)="pairToOpen.set(null)" (changed)="reload()" /> }
           @case ('payments') { <mp-payments-tab [t]="tt" /> }
@@ -106,6 +107,7 @@ const REFRESH_MS = 30_000;
           <mp-match-dialog [m]="selected()!" [board]="b" (closed)="onDialogClosed($event)"
                            (conflicts)="selected.set(null); conflictsFor.set({ matchId: $event })" />
         }
+        @if (guide()) { <mp-setup-guide [t]="tt" [club]="club()" (changed)="reload(true)" (closed)="guideClosed($event.done)" /> }
         @if (qr() && hasDraws()) { <mp-qr-dialog [t]="tt" [club]="club()" (closed)="qr.set(false)" /> }
         @if (conflictsFor(); as cf) {
           <mp-conflicts-dialog [t]="tt" [focusMatchId]="cf.matchId" [noSlot]="noSlot()" (closed)="onConflictsClosed($event)"
@@ -141,6 +143,8 @@ export class TournamentPage implements OnInit, OnDestroy {
   conflictsFor = signal<{ matchId: string | null } | null>(null);
   /** Ventana del código QR (solo con algún cuadro generado: antes la página pública no tiene nada que enseñar). */
   qr = signal(false);
+  /** Guía de configuración: se abre sola al entrar mientras el club no la termine. */
+  guide = signal(false);
   hasDraws = computed(() => !!this.t()?.categories.some(c => c.drawGenerated));
   /** Pareja a abrir en la pestaña Parejas. */
   pairToOpen = signal<{ categoryId: string; pairId: string } | null>(null);
@@ -181,6 +185,7 @@ export class TournamentPage implements OnInit, OnDestroy {
   async ngOnInit() {
     const p = this.tabParam() as Tab;
     await this.reload();
+    if (this.t() && !this.t()!.setupCompleted) this.guide.set(true);
     if (['courts', 'settings', 'categories', 'pairs', 'payments', 'draws', 'schedule', 'sponsors'].includes(p)) this.tab.set(p);
     else if (this.t()?.status === 'IN_PROGRESS' && this.hasMatches()) this.tab.set('courts');
     // Panel de pistas: refresco periódico mientras está a la vista y sin ventana abierta
@@ -191,6 +196,12 @@ export class TournamentPage implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() { clearInterval(this.timer); }
+
+  /** Al terminar la guía, a por las parejas (lo siguiente que toca). */
+  guideClosed(done: boolean) {
+    this.guide.set(false);
+    if (done && this.t()?.categories.length) this.tab.set('pairs');
+  }
 
   /** @param silent refresco automático: sin avisos de error */
   async reload(silent = false) {

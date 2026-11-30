@@ -24,6 +24,7 @@ const SECTION_LABEL: Record<Section, string> = {
   selector: 'mp-settings-tab',
   imports: [LoadingComponent, FormsModule, FORM_KIT],
   template: `
+    <div class="guide-link"><button type="button" class="link-btn" (click)="openGuide.emit()">Abrir la guía de configuración paso a paso</button></div>
     <div class="grid-2 top">
       <section class="panel stack">
         <h3>Inscripciones y visibilidad</h3>
@@ -232,6 +233,9 @@ const SECTION_LABEL: Record<Section, string> = {
     </form>
   `,
   styles: [`
+    .guide-link { display: flex; justify-content: flex-end; margin: -6px 0 10px; }
+    .link-btn { background: none; border: 0; padding: 4px 0; font: 500 .85rem var(--body); color: var(--ink-2); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--rule); }
+    .link-btn:hover { color: var(--gold-ink); }
     .top { margin-bottom: 16px; }
     .top .panel + .panel { margin-top: 0; }
     .courts { display: flex; flex-direction: column; gap: 8px; }
@@ -281,6 +285,8 @@ export class SettingsTabComponent implements OnChanges, OnDestroy {
   changed = output<void>();
   /** Apartados con cambios sin guardar (para avisar antes de generar o de salir de Ajustes). */
   unsaved = output<string[]>();
+  /** Volver a abrir la guía de configuración paso a paso. */
+  openGuide = output<void>();
 
   f: TournamentRequest = { name: '', startDate: '', endDate: '' };
   days: Day[] = [];
