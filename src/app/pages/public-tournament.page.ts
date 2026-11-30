@@ -105,7 +105,7 @@ import { StatsService, TournamentSection } from '../core/stats.service';
     .tab-live { margin-left: 6px; font-size: .74rem; vertical-align: middle; }
     .cat-live { margin-left: 6px; }
     .band { background: radial-gradient(100% 120% at 85% 0%, #142033 0%, var(--night) 60%); color: var(--cream); }
-    .band .inner { max-width: 1200px; margin: 0 auto; padding: 40px 20px 36px; display: flex; gap: 24px; align-items: center; }
+    .band .inner { max-width: var(--page-max); margin: 0 auto; padding: 40px var(--gutter) 36px; display: flex; gap: 24px; align-items: center; }
     .band h1 { margin: 12px 0 10px; color: var(--cream); font-weight: 300; font-size: clamp(1.9rem, 4vw, 2.8rem); }
     .meta { display: flex; gap: 8px 22px; flex-wrap: wrap; color: var(--cream-2); font-size: .95rem; }
     .meta span + span::before { content: '·'; margin-right: 22px; color: var(--gold); }

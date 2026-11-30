@@ -70,7 +70,7 @@ import { LogoComponent } from './shared/logo.component';
     :host { display: flex; flex-direction: column; min-height: 100vh; }
     main { flex: 1; }
     .top { background: rgba(10, 17, 26, .96); backdrop-filter: blur(8px); position: sticky; top: 0; z-index: 50; }
-    .bar { max-width: 1200px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .bar { max-width: var(--page-max); margin: 0 auto; padding: 12px var(--gutter); display: flex; align-items: center; justify-content: space-between; gap: 16px; }
     .brand { text-decoration: none; display: inline-flex; }
     nav { display: flex; align-items: center; gap: 26px; }
     nav a:not(.btn) { color: var(--cream-2); text-decoration: none; font-size: .92rem; letter-spacing: .04em; position: relative; padding: 4px 0; transition: color .2s; }
@@ -93,11 +93,11 @@ import { LogoComponent } from './shared/logo.component';
     .blocked { background: var(--danger-bg); color: var(--danger); border-bottom: 1px solid #f1cdc5; padding: 10px 20px; font-size: .9rem; display: flex; flex-wrap: wrap; gap: 4px 8px; justify-content: center; text-align: center; }
     .config { background: var(--warn-bg); color: #6e4a12; text-align: center; padding: 8px 16px; font-size: .88rem; }
     .foot { background: var(--night); color: var(--cream-2); margin-top: 40px; border-top: 1px solid var(--night-3); }
-    .foot .inner { max-width: 1200px; margin: 0 auto; padding: 36px 20px; display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
+    .foot .inner { max-width: var(--page-max); margin: 0 auto; padding: 36px var(--gutter); display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
     .foot nav { gap: 10px 22px; flex: 1; justify-content: center; flex-wrap: wrap; }
     .foot nav a { white-space: nowrap; }
     .copy { font-size: .8rem; letter-spacing: .08em; }
-    .legal { max-width: 1200px; margin: 0 auto; padding: 14px 20px 22px; border-top: 1px solid var(--night-3); display: flex; flex-wrap: wrap; gap: 6px 22px; }
+    .legal { max-width: var(--page-max); margin: 0 auto; padding: 14px var(--gutter) 22px; border-top: 1px solid var(--night-3); display: flex; flex-wrap: wrap; gap: 6px 22px; }
     .legal a { color: var(--cream-2); font-size: .78rem; letter-spacing: .04em; text-decoration: none; opacity: .8; }
     .legal a:hover { color: var(--cream); opacity: 1; }
     @media (max-width: 680px) {

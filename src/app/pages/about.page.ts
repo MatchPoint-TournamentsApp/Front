@@ -97,7 +97,7 @@ import { FillComponent } from './legal.page';
     .band { color: var(--cream); background-color: var(--night);
       background-image: linear-gradient(90deg, var(--night) 0%, rgba(10, 17, 26, .92) 38%, rgba(10, 17, 26, .45) 75%, rgba(10, 17, 26, .25) 100%), url('/brand/about-court.jpg');
       background-size: cover, cover; background-position: center, right center; background-repeat: no-repeat; }
-    .band .inner { max-width: 1200px; margin: 0 auto; padding: 72px 20px 64px; }
+    .band .inner { max-width: var(--page-max); margin: 0 auto; padding: 72px var(--gutter) 64px; }
     @media (max-width: 700px) {
       .band { background-image: linear-gradient(180deg, rgba(10, 17, 26, .45) 0%, rgba(10, 17, 26, .82) 100%), url('/brand/about-court.jpg'); background-position: center, 70% center; }
       .band .inner { padding: 48px 20px 40px; }

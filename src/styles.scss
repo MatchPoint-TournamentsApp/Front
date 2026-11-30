@@ -19,6 +19,10 @@
 
 :root {
   /* marca */
+  /* ancho del contenido: aprovecha pantallas grandes; márgenes laterales que crecen con la pantalla */
+  --page-max: 1680px;
+  --gutter: clamp(20px, 3vw, 56px);
+
   --night: #0a111a;        /* fondo del logo */
   --night-2: #111a27;      /* superficies sobre noche */
   --night-3: #1c2737;      /* bordes sobre noche */
@@ -114,7 +118,7 @@ img { max-width: 100%; }
 .gold-rule { height: 1px; border: 0; margin: 0; background: linear-gradient(90deg, transparent, var(--gold) 20%, var(--gold) 80%, transparent); opacity: .55; }
 
 /* ---------- layout ---------- */
-.page { max-width: 1200px; margin: 0 auto; padding: 36px 20px 88px; }
+.page { max-width: var(--page-max); margin: 0 auto; padding: 36px var(--gutter) 88px; }
 .page.narrow { max-width: 760px; }
 .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
 .row.between { justify-content: space-between; }

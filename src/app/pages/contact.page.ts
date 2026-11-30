@@ -96,10 +96,10 @@ import { PhoneInputComponent } from '../shared/phone-input.component';
   `,
   styles: [`
     .band { color: var(--cream); background: radial-gradient(100% 120% at 85% 0%, #142033 0%, var(--night) 60%); }
-    .band .inner { max-width: 1200px; margin: 0 auto; padding: 64px 20px 56px; }
+    .band .inner { max-width: var(--page-max); margin: 0 auto; padding: 64px var(--gutter) 56px; }
     .band h1 { color: var(--cream); font-weight: 300; font-size: clamp(2rem, 4.6vw, 3.2rem); line-height: 1.05; margin: 14px 0 18px; }
     .lead { max-width: 60ch; color: var(--cream-2); font-size: 1.08rem; line-height: 1.6; margin: 0; }
-    .contact { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 28px; align-items: start; }
+    .contact { display: grid; grid-template-columns: 320px minmax(0, 900px); gap: 28px; align-items: start; }
     .ways { display: grid; gap: 12px; position: sticky; top: 90px; }
     .way { display: flex; align-items: center; gap: 14px; padding: 16px 18px; background: #fff; border: 1px solid var(--rule); border-radius: 14px;
       text-decoration: none; color: var(--ink); transition: border-color .2s, transform .2s; }
