@@ -26,29 +26,23 @@ function board(categories: CategoryBoard[], sponsors = 0): Board {
 }
 
 describe('Modo TV', () => {
-  it('primero «En juego ahora», luego cada categoría con algo que enseñar', () => {
+  it('primero «En juego ahora» y luego el cuadro de cada categoría generada', () => {
     const s = buildSlides(board([
       cat('1ª', [match({ live: true, courtName: 'Pista 2' }), match({ playDate: '2026-12-11', startTime: '18:00:00' })]),
-      cat('2ª', [match({ status: 'BYE' })]),               // nada que enseñar
-      cat('3ª', [match({ playDate: '2026-12-11' })], false), // sin cuadro
+      cat('2ª', [match({ status: 'BYE' })]),
+      cat('3ª', [match({ playDate: '2026-12-11' })], false), // sin cuadro: no sale
     ]));
-    expect(s.map(x => x.kind)).toEqual(['live', 'category']);
-    const c = s[1] as Extract<typeof s[number], { kind: 'category' }>;
-    expect(c.live.length).toBe(1);
-    expect(c.next[0].pair1).toBe('Ana - Eva');
+    expect(s.map(x => x.kind === 'category' ? x.name : x.kind)).toEqual(['live', '1ª', '2ª']);
+    expect((s[1] as Extract<typeof s[number], { kind: 'category' }>).live).toBe(1);
+    const l = s[0] as Extract<typeof s[number], { kind: 'live' }>;
+    expect(l.matches[0]).toMatchObject({ pair1: 'Ana - Eva', court: 'Pista 2', category: '1ª' });
   });
 
-  it('la madrugada va después de la tarde y los resultados del más reciente al más antiguo', () => {
-    const s = buildSlides(board([cat('1ª', [
-      match({ playDate: '2026-12-11', startTime: '00:30:00' }),
-      match({ playDate: '2026-12-11', startTime: '20:00:00' }),
-      match({ playDate: '2026-12-11', startTime: '17:00:00', status: 'PLAYED', winnerPairId: 'b', score: [[4, 6], [3, 6]] }),
-      match({ playDate: '2026-12-11', startTime: '19:00:00', status: 'PLAYED', winnerPairId: 'a', score: [[6, 1], [6, 2]] }),
-    ])]));
-    const c = s[0] as Extract<typeof s[number], { kind: 'category' }>;
-    expect(c.next.map(m => m.time)).toEqual(['20:00', '00:30']);
-    expect(c.results.map(m => m.time)).toEqual(['19:00', '17:00']);
-    expect(c.results[1].winner).toBe(2);
+  it('en «En juego ahora», el ganador y el marcador de cada pareja', () => {
+    const s = buildSlides(board([cat('1ª', [match({ live: true, winnerPairId: 'b', score: [[4, 6]] })])]));
+    const l = s[0] as Extract<typeof s[number], { kind: 'live' }>;
+    expect(l.matches[0].winner).toBe(2);
+    expect(l.matches[0].score).toEqual([[4, 6]]);
   });
 
   it('patrocinadores cada pocas diapositivas, y al menos una si los hay', () => {

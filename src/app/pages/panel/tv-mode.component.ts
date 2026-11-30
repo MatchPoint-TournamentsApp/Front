@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnDestroy, OnInit, computed, inject, input, output, signal } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, computed, inject, input, output, signal, viewChild } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { ApiService } from '../../core/api.service';
 import { Board, Sponsor } from '../../core/models';
@@ -6,6 +6,7 @@ import { dayName } from '../../core/format';
 import { AssetPipe } from '../../core/asset-url';
 import { LogoComponent } from '../../shared/logo.component';
 import { TvMatch, TvSlide, buildSlides } from './tv-slides';
+import { CategoryBoardComponent } from '../../shared/category-board.component';
 
 /** Cada cuánto se vuelven a pedir los datos (partidos en juego, resultados). */
 const REFRESH_MS = 30_000;
@@ -19,7 +20,7 @@ const CONTROLS_MS = 3_000;
  */
 @Component({
   selector: 'mp-tv-mode',
-  imports: [AssetPipe, LogoComponent, NgTemplateOutlet],
+  imports: [AssetPipe, LogoComponent, NgTemplateOutlet, CategoryBoardComponent],
   template: `
     <div class="tv" [class.idle]="!controls()" (mousemove)="poke()" (click)="poke()" (keydown)="key($event)" tabindex="0" role="dialog" aria-label="Modo TV">
       <header>
@@ -40,19 +41,12 @@ const CONTROLS_MS = 3_000;
           }
           @case ('category') {
             @if (cat(); as c) {
-              <h2><span class="dot" [style.background]="c.color"></span>{{ c.name }}</h2>
-              <div class="cols">
-                @if (c.live.length) {
-                  <section><h3><span class="live"></span> En juego</h3>
-                    @for (m of c.live; track m.id) { <ng-container *ngTemplateOutlet="match; context: { $implicit: m }" /> }</section>
-                }
-                @if (c.next.length) {
-                  <section><h3>Próximos partidos</h3>
-                    @for (m of c.next; track m.id) { <ng-container *ngTemplateOutlet="match; context: { $implicit: m }" /> }</section>
-                }
-                @if (c.results.length) {
-                  <section><h3>Últimos resultados</h3>
-                    @for (m of c.results; track m.id) { <ng-container *ngTemplateOutlet="match; context: { $implicit: m }" /> }</section>
+              <h2><span class="dot" [style.background]="c.color"></span>{{ c.name }}
+                @if (c.live) { <span class="live-n"><span class="live"></span> {{ c.live }} en juego</span> }</h2>
+              <!-- El cuadro entero, ajustado al espacio que queda (más pequeño o más grande según la categoría) -->
+              <div class="fitbox" #fitbox>
+                @if (catBoard(); as cb) {
+                  <div class="fit" #fit [style.transform]="'scale(' + fitScale() + ')'"><mp-category-board [board]="cb" [print]="true" /></div>
                 }
               </div>
             }
@@ -128,8 +122,10 @@ const CONTROLS_MS = 3_000;
     .live { width: 1.8vh; height: 1.8vh; border-radius: 50%; background: #e5484d; display: inline-block; animation: pulse 1.6s infinite; }
     @keyframes pulse { 50% { opacity: .35; } }
     .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2vh 2vw; }
-    .cols { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2.4vw; }
-    section { display: flex; flex-direction: column; gap: 1.4vh; min-width: 0; }
+    main { display: flex; flex-direction: column; }
+    .live-n { margin-left: auto; font-size: 2.4vh; color: var(--cream-2); font-weight: 400; display: flex; align-items: center; gap: .6vw; }
+    .fitbox { flex: 1; min-height: 0; background: #fff; border-radius: 16px; padding: 1.6vh 1.2vw; overflow: hidden; display: flex; justify-content: center; }
+    .fit { width: max-content; height: max-content; transform-origin: top center; }
     .m { background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .1); border-left: .5vw solid var(--c, var(--gold));
       border-radius: 12px; padding: 1.3vh 1.2vw; }
     .m.is-live { background: rgba(229, 72, 77, .1); border-color: rgba(229, 72, 77, .45); border-left-color: #e5484d; }
@@ -196,6 +192,11 @@ export class TvModeComponent implements OnInit, OnDestroy {
   collaborators = computed(() => this.sponsors().filter(s => s.tier !== 'PRINCIPAL'));
   liveSlide = computed(() => { const s = this.slide(); return s.kind === 'live' ? s.matches : []; });
   cat = computed(() => { const s = this.slide(); return s.kind === 'category' ? s : null; });
+  catBoard = computed(() => { const c = this.cat(); return c ? this.board().categories.find(x => x.category.id === c.id) ?? null : null; });
+  fitScale = signal(1);
+  private fitbox = viewChild<ElementRef<HTMLElement>>('fitbox');
+  private fitEl = viewChild<ElementRef<HTMLElement>>('fit');
+  private onResize = () => this.fitBoard();
 
   private advance?: ReturnType<typeof setTimeout>;
   private timers: ReturnType<typeof setInterval>[] = [];
@@ -211,6 +212,7 @@ export class TvModeComponent implements OnInit, OnDestroy {
     el?.requestFullscreen?.().then(() => document.addEventListener('fullscreenchange', this.onFullscreen)).catch(() => {});
     this.keepAwake();
     document.addEventListener('visibilitychange', this.onVisible);
+    window.addEventListener('resize', this.onResize);
     this.timers.push(setInterval(() => this.clock.set(time()), 10_000));
     this.timers.push(setInterval(() => this.refresh(), REFRESH_MS));
     this.schedule();
@@ -223,6 +225,7 @@ export class TvModeComponent implements OnInit, OnDestroy {
     this.timers.forEach(clearInterval);
     document.removeEventListener('fullscreenchange', this.onFullscreen);
     document.removeEventListener('visibilitychange', this.onVisible);
+    window.removeEventListener('resize', this.onResize);
     this.wakeLock?.release().catch(() => {});
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   }
@@ -236,12 +239,27 @@ export class TvModeComponent implements OnInit, OnDestroy {
   }
 
   private async refresh() {
-    try { this.fresh.set(await this.api.board(this.tournamentId())); } catch { /* se reintenta en el siguiente */ }
+    try { this.fresh.set(await this.api.board(this.tournamentId())); this.fitBoard(); } catch { /* se reintenta en el siguiente */ }
+  }
+
+  /** Escala el cuadro para que quepa entero (ancho y alto) en el espacio de la diapositiva. */
+  private fitBoard() {
+    // Tras pintar la diapositiva nueva (dos fotogramas: Angular y luego el cuadro con sus medidas)
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const box = this.fitbox()?.nativeElement, el = this.fitEl()?.nativeElement;
+      if (!box || !el) return;
+      const cs = getComputedStyle(box);
+      const w = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      const h = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      const s = Math.min(w / el.offsetWidth, h / el.offsetHeight, 1.8);
+      this.fitScale.set(s > 0 && isFinite(s) ? +s.toFixed(3) : 1);
+    }));
   }
 
   private schedule() {
     clearTimeout(this.advance);
     this.tick.update(t => t + 1);
+    this.fitBoard();
     if (this.playing()) this.advance = setTimeout(() => this.next(), this.seconds() * 1000);
   }
 
