@@ -56,11 +56,11 @@ export function qrUrl(origin: string, slug: string) { return `${origin}/t/${slug
     </div>
   `,
   styles: [`
-    .qr { width: min(640px, 100%); }
+    .qr { width: min(660px, 100%); }
     .notice { margin-bottom: 12px; }
     .preview { overflow: auto; border: 1px solid var(--rule); border-radius: var(--r-lg); background: var(--rule-2); padding: 12px; max-height: 64vh; }
     /* Ancho fijo y proporción A4: así el PDF sale igual en cualquier pantalla */
-    .sheet { --accent: var(--night); width: 560px; min-height: 792px; margin: 0 auto; background: #fff; color: var(--ink);
+    .sheet { --accent: var(--night); width: 520px; min-height: 735px; margin: 0 auto; background: #fff; color: var(--ink);
       padding: 40px 44px 30px; display: flex; flex-direction: column; align-items: center; text-align: center; font-family: var(--body);
       border-top: 10px solid var(--accent); }
     header { display: flex; align-items: center; gap: 12px; min-height: 48px; }
@@ -108,8 +108,10 @@ export class QrDialogComponent {
 
   /** PNG del QR (la librería se carga solo al abrir esta ventana). Nivel de corrección M: aguanta algo de suciedad o brillo. */
   private async code(url: string, width: number) {
-    const { toDataURL } = await import('qrcode');
-    return toDataURL(url, { errorCorrectionLevel: 'M', margin: 2, width, color: { dark: '#0a111a', light: '#ffffff' } });
+    // qrcode es CommonJS: al compilar para producción sus funciones quedan en «default» (si no, «i is not a function»)
+    const mod = await import('qrcode');
+    const qr = ((mod as unknown as { default?: typeof mod }).default ?? mod);
+    return qr.toDataURL(url,{ errorCorrectionLevel: 'M', margin: 2, width, color: { dark: '#0a111a', light: '#ffffff' } });
   }
 
   async download(kind: 'pdf' | 'png') {
