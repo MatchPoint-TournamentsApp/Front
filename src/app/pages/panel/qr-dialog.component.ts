@@ -11,7 +11,8 @@ export function qrUrl(origin: string, slug: string) { return `${origin}/t/${slug
 
 /**
  * Código QR del torneo para poner en el club: lleva a la página pública con los cuadros, horarios y resultados.
- * Cartel listo para imprimir (PDF A4 o PNG) o solo el QR. Solo para el organizador y con los cuadros generados.
+ * Cartel listo para imprimir (PDF A4 o PNG), siempre completo con la marca MatchZone (no se descarga el QR suelto).
+ * Solo para el organizador y con los cuadros generados.
  */
 @Component({
   selector: 'mp-qr-dialog',
@@ -48,7 +49,6 @@ export function qrUrl(origin: string, slug: string) { return `${origin}/t/${slug
 
         <div class="modal-foot">
           <button class="btn ghost" (click)="closed.emit()">Cerrar</button>
-          <button class="btn ghost" (click)="downloadCode()" [disabled]="busy() || !dataUrl()">Solo el QR (PNG)</button>
           <button class="btn ghost" (click)="download('png')" [disabled]="busy() || !dataUrl()">Cartel (imagen)</button>
           <button class="btn" (click)="download('pdf')" [disabled]="busy() || !dataUrl()">{{ busy() ? 'Preparando…' : 'Cartel (PDF A4)' }}</button>
         </div>
@@ -122,15 +122,5 @@ export class QrDialogComponent {
       else await exportToPng(this.sheet().nativeElement, `${name}.png`);
     } catch (e) { this.toast.error(e); }
     finally { this.busy.set(false); }
-  }
-
-  /** Solo el código, grande, para meterlo en un cartel propio o en redes. */
-  async downloadCode() {
-    try {
-      const a = document.createElement('a');
-      a.href = await this.code(this.url(), 2048);
-      a.download = `qr-${this.t().slug}.png`;
-      a.click();
-    } catch (e) { this.toast.error(e); }
   }
 }
