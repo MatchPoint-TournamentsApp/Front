@@ -205,3 +205,24 @@ export interface AdminPayment {
 export interface AdminAction {
   id: string; adminEmail?: string; action: string; targetType?: string; targetId?: string; detail?: string; createdAt: string;
 }
+
+// Estadísticas anónimas de visitas y patrocinadores (panel de administración)
+export interface StatsDay { day: string; views: number; visitors: number; }
+export interface StatsCount { key: string; views: number; }
+export interface StatsPage { path: string; tournamentName?: string | null; views: number; }
+export interface StatsSite {
+  from: string; to: string; views: number; visitors: number; days: StatsDay[];
+  hours: StatsCount[]; pages: StatsPage[]; sources: StatsCount[]; devices: StatsCount[];
+}
+export interface StatsTournamentRow {
+  id: string; name: string; slug: string; clubName: string; startDate: string; endDate: string; status: TournamentStatus;
+  views: number; visitors: number; sponsorImpressions: number; sponsorClicks: number;
+}
+export interface StatsSponsorRow {
+  tournamentId: string; tournamentName: string; sponsorId?: string | null; name: string; tier?: SponsorTier | null;
+  logoUrl?: string | null; impressions: number; viewers: number; clicks: number;
+}
+export interface StatsTournamentDetail {
+  tournament: StatsTournamentRow; from?: string | null; to?: string | null; days: StatsDay[]; hours: StatsCount[];
+  tabs: StatsCount[]; sources: StatsCount[]; devices: StatsCount[]; sponsors: StatsSponsorRow[];
+}

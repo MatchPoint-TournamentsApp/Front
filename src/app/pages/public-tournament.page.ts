@@ -12,6 +12,7 @@ import { RegistrationFormComponent } from './registration-form.component';
 import { SponsorStripComponent } from './sponsor-strip.component';
 import { MyMatchesComponent } from './my-matches.component';
 import { AssetPipe } from '../core/asset-url';
+import { StatsService, TournamentSection } from '../core/stats.service';
 
 /** Página pública del torneo (invitados): cuadros, horario, normas e inscripción. */
 @Component({
@@ -38,10 +39,10 @@ import { AssetPipe } from '../core/asset-url';
       <div class="page">
         @if (b.tournament.description) { <p class="desc">{{ b.tournament.description }}</p> }
         <div class="tabs">
-          <button [class.on]="tab() === 'draws'" (click)="tab.set('draws')">Cuadros@if (liveCount(b)) { <span class="live tab-live" [title]="liveCount(b) + ' en juego'">{{ liveCount(b) }}</span> }</button>
-          <button [class.on]="tab() === 'schedule'" (click)="tab.set('schedule')">Horario</button>
-          <button [class.on]="tab() === 'rules'" (click)="tab.set('rules')">Normas</button>
-          @if (b.tournament.registrationOpen) { <button [class.on]="tab() === 'signup'" (click)="tab.set('signup')">Inscripción</button> }
+          <button [class.on]="tab() === 'draws'" (click)="openTab('draws')">Cuadros@if (liveCount(b)) { <span class="live tab-live" [title]="liveCount(b) + ' en juego'">{{ liveCount(b) }}</span> }</button>
+          <button [class.on]="tab() === 'schedule'" (click)="openTab('schedule')">Horario</button>
+          <button [class.on]="tab() === 'rules'" (click)="openTab('rules')">Normas</button>
+          @if (b.tournament.registrationOpen) { <button [class.on]="tab() === 'signup'" (click)="openTab('signup')">Inscripción</button> }
         </div>
 
         @if (tab() === 'draws' || tab() === 'schedule') { <mp-my-matches [board]="b" /> }
@@ -124,6 +125,7 @@ import { AssetPipe } from '../core/asset-url';
 })
 export class PublicTournamentPage {
   private api = inject(ApiService);
+  private stats = inject(StatsService);
   slug = input.required<string>();
   board = signal<Board | null>(null);
   error = signal('');
@@ -148,6 +150,13 @@ export class PublicTournamentPage {
       const s = this.slug();
       this.api.publicBoard(s).then(b => this.board.set(b)).catch(e => this.error.set(e.message));
     });
+  }
+
+  /** Cambiar de pestaña (se cuenta para las estadísticas anónimas). */
+  openTab(t: TournamentSection) {
+    if (t === this.tab()) return;
+    this.tab.set(t);
+    this.stats.tab(t);
   }
 
   openPoster(kind: 'pdf' | 'png') { this.poster.set(kind); }

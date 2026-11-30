@@ -80,6 +80,7 @@ export class FillComponent {
             <li><b>Formulario de contacto:</b> nombre, email, mensaje y, si los indicas, teléfono y club.</li>
             <li><b>Datos técnicos:</b> dirección IP y registros del servidor, solo para la seguridad del servicio y para evitar abusos.</li>
             <li><b>Actividad de la cuenta de organizador:</b> fecha de tu última conexión y de los últimos cambios en tus torneos.</li>
+            <li><b>Estadísticas de visitas (anónimas):</b> página visitada, día y hora, tipo de dispositivo (móvil, tableta u ordenador), la web desde la que llegas (solo su dominio, p. ej. google.es) y si ha estado a la vista el logo de un patrocinador o lo has pulsado. No se guarda tu dirección IP: se usa, junto con el navegador, para calcular un código que cambia cada día y no permite saber quién eres ni seguirte de un día a otro. No se usan cookies.</li>
           </ul>
 
           <h2>3. Para qué y con qué base legal</h2>
@@ -90,6 +91,7 @@ export class FillComponent {
             <li><b>Verificar que el club existe y que quien lo da de alta puede representarlo</b>, y emitir las facturas de los servicios: ejecución del contrato (art. 6.1.b), interés legítimo en evitar suplantaciones (art. 6.1.f) y cumplimiento de obligaciones fiscales (art. 6.1.c). Para verificarlo podemos consultar registros públicos y contactar con el club por sus canales oficiales.</li>
             <li><b>Responder a los mensajes del formulario de contacto</b>: tu consentimiento al enviarlo (art. 6.1.a). El responsable es el titular de {{ L.brand }}.</li>
             <li><b>Registrar la fecha de tu última actividad</b> (cuentas de organizador), para la gestión del servicio (por ejemplo, dar soporte a los clubes que lo usan) y su seguridad: interés legítimo (art. 6.1.f).</li>
+            <li><b>Medir cuántas personas visitan la web y cuántas ven los logos de los patrocinadores</b>, con datos anónimos y agregados, para mejorar el servicio y para informar a clubes y patrocinadores de la visibilidad de sus torneos y marcas: interés legítimo (art. 6.1.f). No se mide en el panel de los clubes ni cuando hay una sesión iniciada.</li>
             <li><b>Seguridad y prevención del fraude o del spam</b> (por ejemplo, limitar inscripciones repetidas desde la misma conexión): interés legítimo (art. 6.1.f).</li>
           </ul>
           <p>No se toman decisiones automatizadas con efectos jurídicos sobre ti ni se elaboran perfiles. El generador de horarios solo usa tus franjas de disponibilidad para colocar los partidos.</p>
@@ -111,6 +113,7 @@ export class FillComponent {
             <li>Datos de jugadores y torneos: mientras el club organizador mantenga el torneo en {{ L.brand }} o hasta que solicites su supresión.</li>
             <li>Mensajes del formulario de contacto: el tiempo necesario para atender tu consulta y, como máximo, dos años.</li>
             <li>Datos técnicos de seguridad: el tiempo imprescindible (los contadores contra el spam se borran en una hora).</li>
+            <li>Estadísticas de visitas: 25 meses, para poder comparar una temporada con la anterior.</li>
           </ul>
 
           <h2>6. Tus derechos</h2>
@@ -128,7 +131,7 @@ export class FillComponent {
           <p>Las comunicaciones van cifradas (HTTPS), el acceso a los datos de cada club está restringido a su organizador y las contraseñas se guardan cifradas. Se aplican medidas técnicas y organizativas adecuadas al riesgo, conforme al artículo 32 del RGPD.</p>
 
           <h2>9. Cookies y almacenamiento local</h2>
-          <p>{{ L.brand }} no usa cookies publicitarias ni de analítica, ni de terceros. Solo guarda en tu navegador la información técnica necesaria para mantener tu sesión iniciada, que está exenta de consentimiento según el artículo 22.2 de la LSSI-CE. Por eso no se muestra un aviso de cookies.</p>
+          <p>{{ L.brand }} no usa cookies publicitarias ni de analítica, ni de terceros. Las estadísticas de visitas son anónimas y no guardan nada en tu navegador. Solo guarda en tu navegador la información técnica necesaria para mantener tu sesión iniciada, que está exenta de consentimiento según el artículo 22.2 de la LSSI-CE. Por eso no se muestra un aviso de cookies.</p>
 
           <h2>10. Cambios en esta política</h2>
           <p>Si se modifica esta política, se publicará aquí con su fecha de actualización y, si el cambio es relevante, se avisará a los usuarios con cuenta.</p>

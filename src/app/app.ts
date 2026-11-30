@@ -2,6 +2,7 @@ import { Component, effect, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AccountService } from './core/account.service';
 import { SupabaseService } from './core/supabase.service';
+import { StatsService } from './core/stats.service';
 import { ToastService } from './core/toast.service';
 import { ConfirmDialogComponent } from './shared/confirm-dialog.component';
 import { LogoComponent } from './shared/logo.component';
@@ -116,6 +117,7 @@ export class App {
 
   constructor() {
     this.router.events.subscribe(e => { if (e instanceof NavigationEnd) this.menu.set(false); });
+    inject(StatsService).start();
     // Enlace de "recuperar contraseña": si Supabase devuelve a otra página (p. ej. la portada), llevar a la de la contraseña nueva
     effect(() => {
       if (this.supa.recovery() && !location.pathname.startsWith('/nueva-contrasena')) this.router.navigateByUrl('/nueva-contrasena');

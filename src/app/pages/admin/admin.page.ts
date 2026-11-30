@@ -9,13 +9,14 @@ import { AdminTournamentsComponent } from './admin-tournaments.component';
 import { AdminUsersComponent } from './admin-users.component';
 import { AdminMessagesComponent } from './admin-messages.component';
 import { AdminClubsComponent } from './admin-clubs.component';
+import { AdminStatsComponent } from './admin-stats.component';
 
-type Tab = 'tournaments' | 'clubs' | 'messages' | 'accounting' | 'users' | 'log';
+type Tab = 'tournaments' | 'clubs' | 'messages' | 'accounting' | 'stats' | 'users' | 'log';
 
 /** Panel de administración de MatchZone (solo SUPERADMIN). */
 @Component({
   selector: 'mp-admin',
-  imports: [LoadingComponent, AdminTournamentsComponent, AdminAccountingComponent, AdminUsersComponent, AdminMessagesComponent, AdminClubsComponent],
+  imports: [LoadingComponent, AdminTournamentsComponent, AdminAccountingComponent, AdminUsersComponent, AdminMessagesComponent, AdminClubsComponent, AdminStatsComponent],
   template: `
     <div class="page">
       <div class="page-head">
@@ -43,6 +44,7 @@ type Tab = 'tournaments' | 'clubs' | 'messages' | 'accounting' | 'users' | 'log'
         <button [class.on]="tab() === 'clubs'" (click)="tab.set('clubs')">Clubes@if (overview()?.pendingClubs) { <span class="chip warn">{{ overview()!.pendingClubs }}</span> }</button>
         <button [class.on]="tab() === 'messages'" (click)="tab.set('messages')">Mensajes@if (overview()?.newMessages) { <span class="chip warn">{{ overview()!.newMessages }}</span> }</button>
         <button [class.on]="tab() === 'accounting'" (click)="tab.set('accounting')">Contabilidad</button>
+        <button [class.on]="tab() === 'stats'" (click)="tab.set('stats')">Estadísticas</button>
         <button [class.on]="tab() === 'users'" (click)="tab.set('users')">Usuarios</button>
         <button [class.on]="tab() === 'log'" (click)="tab.set('log')">Registro</button>
       </div>
@@ -57,6 +59,7 @@ type Tab = 'tournaments' | 'clubs' | 'messages' | 'accounting' | 'users' | 'log'
           @case ('clubs') { <mp-admin-clubs [clubs]="clubs()" (changed)="load()" /> }
           @case ('messages') { <mp-admin-messages [messages]="messages()" (changed)="load()" /> }
           @case ('accounting') { <mp-admin-accounting [payments]="payments()" (changed)="load()" /> }
+          @case ('stats') { <mp-admin-stats /> }
           @case ('users') { <mp-admin-users [users]="users()" (changed)="load()" /> }
           @case ('log') {
             <div class="panel table-wrap log">

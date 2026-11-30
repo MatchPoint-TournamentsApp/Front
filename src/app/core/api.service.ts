@@ -142,4 +142,17 @@ export class ApiService {
   adminContactMessages() { return this.get<M.AdminContactMessage[]>('/admin/contact-messages'); }
   adminContactReply(id: string, text: string) { return this.post<M.AdminContactMessage>(`/admin/contact-messages/${id}/reply`, { text }); }
   adminContactHandled(id: string, handled: boolean) { return this.put<M.AdminContactMessage>(`/admin/contact-messages/${id}/handled`, { handled }); }
+  adminStatsSite(from?: string, to?: string) { return this.get<M.StatsSite>('/admin/stats/site' + period(from, to)); }
+  adminStatsTournaments(from?: string, to?: string) { return this.get<M.StatsTournamentRow[]>('/admin/stats/tournaments' + period(from, to)); }
+  adminStatsTournament(id: string, from?: string, to?: string) { return this.get<M.StatsTournamentDetail>(`/admin/stats/tournaments/${id}` + period(from, to)); }
+  adminStatsSponsors(from?: string, to?: string) { return this.get<M.StatsSponsorRow[]>('/admin/stats/sponsors' + period(from, to)); }
+}
+
+/** ?from=…&to=… (fechas AAAA-MM-DD) para las estadísticas; vacío si no hay. */
+function period(from?: string, to?: string) {
+  const q = new URLSearchParams();
+  if (from) q.set('from', from);
+  if (to) q.set('to', to);
+  const s = q.toString();
+  return s ? '?' + s : '';
 }

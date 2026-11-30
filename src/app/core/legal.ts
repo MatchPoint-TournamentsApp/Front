@@ -9,7 +9,7 @@ export const LEGAL = {
   address: 'Mérida, Extremadura, España',
   email: 'cristomac.izaguirre@gmail.com',
   registry: 'No aplica (persona física, sin inscripción en el Registro Mercantil)',
-  updated: '14 de noviembre de 2026',
+  updated: '30 de noviembre de 2026',
 };
 
 export function isPending(v: string) { return v.startsWith('[completar'); }
