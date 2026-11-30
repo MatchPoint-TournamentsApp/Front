@@ -15,6 +15,7 @@ import { SettingsTabComponent } from './settings-tab.component';
 import { SponsorsTabComponent } from './sponsors-tab.component';
 import { DrawStatusComponent } from './draw-status.component';
 import { ExportMenuComponent } from './export-menu.component';
+import { QrDialogComponent } from './qr-dialog.component';
 import { CourtsTabComponent } from './courts-tab.component';
 import { PaymentsTabComponent } from './payments-tab.component';
 import { ConflictsDialogComponent, NoSlotMatch } from './conflicts-dialog.component';
@@ -28,7 +29,7 @@ const REFRESH_MS = 30_000;
 @Component({
   selector: 'mp-tournament',
   imports: [LoadingComponent, RouterLink, SettingsTabComponent, CategoriesTabComponent, PairsTabComponent, DrawsTabComponent,
-    ScheduleComponent, SponsorsTabComponent, MatchDialogComponent, DrawStatusComponent, ExportMenuComponent, CourtsTabComponent, ConflictsDialogComponent, PaymentsTabComponent],
+    ScheduleComponent, SponsorsTabComponent, MatchDialogComponent, DrawStatusComponent, ExportMenuComponent, CourtsTabComponent, ConflictsDialogComponent, PaymentsTabComponent, QrDialogComponent],
   template: `
     <div class="page">
       @if (t(); as tt) {
@@ -45,6 +46,7 @@ const REFRESH_MS = 30_000;
           <div class="row">
             <button class="btn ghost" (click)="copyLink()">Copiar enlace público</button>
             <a class="btn ghost" [href]="'/t/' + tt.slug" target="_blank" rel="noopener">Ver página pública</a>
+            @if (hasDraws()) { <button class="btn ghost" (click)="qr.set(true)">Código QR</button> }
             <mp-export-menu [t]="tt" [board]="board()" />
           </div>
         </div>
@@ -104,6 +106,7 @@ const REFRESH_MS = 30_000;
           <mp-match-dialog [m]="selected()!" [board]="b" (closed)="onDialogClosed($event)"
                            (conflicts)="selected.set(null); conflictsFor.set({ matchId: $event })" />
         }
+        @if (qr() && hasDraws()) { <mp-qr-dialog [t]="tt" [club]="club()" (closed)="qr.set(false)" /> }
         @if (conflictsFor(); as cf) {
           <mp-conflicts-dialog [t]="tt" [focusMatchId]="cf.matchId" [noSlot]="noSlot()" (closed)="onConflictsClosed($event)"
                                (editPair)="openPair($event)" />
@@ -136,6 +139,9 @@ export class TournamentPage implements OnInit, OnDestroy {
   selected = signal<MatchView | null>(null);
   /** Ventana de parejas con problemas abierta (opcionalmente centrada en un partido). */
   conflictsFor = signal<{ matchId: string | null } | null>(null);
+  /** Ventana del código QR (solo con algún cuadro generado: antes la página pública no tiene nada que enseñar). */
+  qr = signal(false);
+  hasDraws = computed(() => !!this.t()?.categories.some(c => c.drawGenerated));
   /** Pareja a abrir en la pestaña Parejas. */
   pairToOpen = signal<{ categoryId: string; pairId: string } | null>(null);
   /** Partidos pendientes con avisos de horario. */

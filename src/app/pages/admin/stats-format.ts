@@ -25,6 +25,7 @@ export function pageLabel(p: Pick<StatsPage, 'path' | 'tournamentName'>) {
 export function sourceLabel(key: string | null | undefined) {
   const k = key ?? '';
   if (!k) return 'Directo (enlace guardado o compartido por WhatsApp, escrito a mano…)';
+  if (k === 'qr') return 'Código QR del club';
   if (k.startsWith('interno:')) {
     const p = k.slice('interno:'.length);
     if (p === '/') return 'Desde la portada';

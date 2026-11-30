@@ -5,6 +5,7 @@ describe('estadísticas', () => {
   it('etiquetas de origen legibles y agrupadas', () => {
     expect(sourceLabel('')).toContain('Directo');
     expect(sourceLabel('google.es')).toBe('Google');
+    expect(sourceLabel('qr')).toBe('Código QR del club');
     expect(sourceLabel('l.instagram.com')).toBe('Instagram');
     expect(sourceLabel('m.facebook.com')).toBe('Facebook');
     expect(sourceLabel('t.co')).toBe('X (Twitter)');

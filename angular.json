@@ -36,7 +36,9 @@
               "html2canvas",
               "core-js",
               "raf",
-              "rgbcolor"
+              "rgbcolor",
+              "qrcode",
+              "dijkstrajs"
             ]
           },
           "configurations": {

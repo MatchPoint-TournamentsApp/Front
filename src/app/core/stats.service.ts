@@ -26,7 +26,9 @@ export class StatsService {
     this.router.events.subscribe(e => {
       if (!(e instanceof NavigationEnd)) return;
       const path = e.urlAfterRedirects.split(/[?#]/)[0] || '/';
-      const source = this.previous === null ? externalSource() : 'interno:' + this.previous;
+      // ?qr=1: llega escaneando el cartel del torneo en el club
+      const fromQr = /[?&]qr=/.test(e.urlAfterRedirects);
+      const source = fromQr ? 'qr' : this.previous === null ? externalSource() : 'interno:' + this.previous;
       if (this.previous === path) return;               // misma página (cambio de parámetros)
       this.previous = path;
       if (isPrivate(path)) return;
