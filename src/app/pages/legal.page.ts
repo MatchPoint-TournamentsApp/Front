@@ -76,7 +76,7 @@ export class FillComponent {
             <li><b>Cuenta de organizador:</b> nombre, email y contraseña (guardada cifrada por el proveedor de autenticación; nadie puede leerla).</li>
             <li><b>Club:</b> nombre, dirección, teléfono, email, web, redes sociales, logotipo, horario y pistas.</li>
             <li><b>Entidad del club:</b> razón social, CIF/NIF, domicilio fiscal y el cargo que ocupa en ella quien la da de alta.</li>
-            <li><b>Jugadores:</b> nombre y apellidos, teléfono y email (si se facilitan), categoría, franjas en las que no pueden jugar, partidos y resultados.</li>
+            <li><b>Jugadores:</b> nombre y apellidos, teléfono y email (si se facilitan), categoría, franjas en las que no pueden jugar, partidos y resultados. Además, si el club los usa: si ha pagado la inscripción, si es alumno del club (para aplicar su tarifa) y las observaciones que el club añada a la pareja. {{ L.brand }} no cobra a los jugadores ni guarda datos de tarjetas: el club solo anota si cada jugador ha pagado.</li>
             <li><b>Formulario de contacto:</b> nombre, email, mensaje y, si los indicas, teléfono y club.</li>
             <li><b>Datos técnicos:</b> dirección IP y registros del servidor, solo para la seguridad del servicio y para evitar abusos.</li>
             <li><b>Actividad de la cuenta de organizador:</b> fecha de tu última conexión y de los últimos cambios en tus torneos.</li>
@@ -99,12 +99,13 @@ export class FillComponent {
           <h2>4. A quién se comunican</h2>
           <p>No se ceden datos a terceros salvo obligación legal. Para prestar el servicio se utilizan proveedores que actúan como encargados o subencargados del tratamiento:</p>
           <ul>
-            <li>Base de datos y autenticación: Supabase (servidores en la Unión Europea, Frankfurt).</li>
-            <li>Servidor de la aplicación: Render (servidores en la Unión Europea, Frankfurt).</li>
-            <li>Alojamiento de la web y red de distribución: Cloudflare.</li>
-            <li>Envío de correos (confirmación de cuenta, recuperación de contraseña y mensajes de contacto): Brevo (Sendinblue SAS, Francia).</li>
+            <li>Alojamiento de la web y del servidor de la aplicación: OVHcloud (OVH SAS, Francia), con el servidor en la Unión Europea (Frankfurt, Alemania).</li>
+            <li>Base de datos, autenticación e imágenes: Supabase (servidores en la Unión Europea, Frankfurt).</li>
+            <li>Gestión del dominio (DNS) y recepción del correo de @matchzonesports.com: Cloudflare. Mientras se completa el cambio de alojamiento, Cloudflare y Render (servidores en Frankfurt) mantienen además una copia de respaldo de la web y de la aplicación.</li>
+            <li>Envío de correos (confirmación de cuenta, recuperación de contraseña, avisos a los clubes y respuestas a los mensajes de contacto): Brevo (Sendinblue SAS, Francia).</li>
+            <li>Copias de seguridad de la base de datos (se hacen y se guardan cifradas en GitHub Actions): GitHub (GitHub, Inc.).</li>
           </ul>
-          <p>Algunos de estos proveedores tienen sede en Estados Unidos y pueden tratar datos fuera del Espacio Económico Europeo. En ese caso, las transferencias se amparan en el Marco de Privacidad de Datos UE-EE. UU. o en las cláusulas contractuales tipo de la Comisión Europea.</p>
+          <p>Algunos de estos proveedores (Cloudflare, Supabase, Render y GitHub) tienen sede en Estados Unidos y pueden tratar datos fuera del Espacio Económico Europeo. En ese caso, las transferencias se amparan en el Marco de Privacidad de Datos UE-EE. UU. o en las cláusulas contractuales tipo de la Comisión Europea.</p>
           <p>El buscador de municipios consulta un servicio público de datos (OpenDataSoft) enviando solo el texto que escribes en ese campo, sin datos personales.</p>
 
           <h2>5. Cuánto tiempo se conservan</h2>
@@ -114,6 +115,8 @@ export class FillComponent {
             <li>Mensajes del formulario de contacto: el tiempo necesario para atender tu consulta y, como máximo, dos años.</li>
             <li>Datos técnicos de seguridad: el tiempo imprescindible (los contadores contra el spam se borran en una hora).</li>
             <li>Estadísticas de visitas: 25 meses, para poder comparar una temporada con la anterior.</li>
+            <li>Torneos borrados: se pueden recuperar durante 30 días; después se eliminan definitivamente.</li>
+            <li>Copias de seguridad: 90 días; pasado ese plazo se borran automáticamente.</li>
           </ul>
 
           <h2>6. Tus derechos</h2>
@@ -128,7 +131,7 @@ export class FillComponent {
           <p>Según el artículo 7 de la LOPDGDD, los menores de 14 años necesitan el consentimiento de sus padres o tutores para que se traten sus datos. Si inscribes a un menor de 14 años, debes ser su padre, madre o tutor, o contar con su autorización. Para crear una cuenta de organizador hay que ser mayor de edad.</p>
 
           <h2>8. Seguridad</h2>
-          <p>Las comunicaciones van cifradas (HTTPS), el acceso a los datos de cada club está restringido a su organizador y las contraseñas se guardan cifradas. Se aplican medidas técnicas y organizativas adecuadas al riesgo, conforme al artículo 32 del RGPD.</p>
+          <p>Las comunicaciones van cifradas (HTTPS), el acceso a los datos de cada club está restringido a su organizador, las contraseñas se guardan cifradas y los servidores están en la Unión Europea. Cada día se hace una copia de seguridad cifrada de la base de datos. Se aplican medidas técnicas y organizativas adecuadas al riesgo, conforme al artículo 32 del RGPD.</p>
 
           <h2>9. Cookies y almacenamiento local</h2>
           <p>{{ L.brand }} no usa cookies publicitarias ni de analítica, ni de terceros. Las estadísticas de visitas son anónimas y no guardan nada en tu navegador. Solo guarda en tu navegador la información técnica necesaria para mantener tu sesión iniciada, que está exenta de consentimiento según el artículo 22.2 de la LSSI-CE. Por eso no se muestra un aviso de cookies.</p>
@@ -179,7 +182,8 @@ export class FillComponent {
           <p>Los cuadros y horarios que genera {{ L.brand }} son una propuesta a partir de los datos introducidos por el club: el organizador debe revisarlos y es quien toma las decisiones deportivas y organizativas del torneo. El servicio se presta en su estado actual, puede evolucionar y añadir o modificar funciones, y puede interrumpirse temporalmente por mantenimiento o causas técnicas.</p>
 
           <h2>7. Precio</h2>
-          <p>Actualmente el uso de {{ L.brand }} es gratuito. Si en el futuro se ofrecen planes de pago, se informará con antelación de sus condiciones y nunca se cobrará sin aceptación expresa.</p>
+          <p>Crear la cuenta, dar de alta el club y preparar los torneos (categorías, parejas, inscripciones, días y pistas) es gratuito. <b>Generar los cuadros y horarios de cada torneo requiere activarlo</b>: el club lo solicita desde el torneo, se le informa del precio antes de pagar y el torneo se activa cuando se confirma el pago (por Bizum, transferencia, efectivo u otro medio acordado). Si se cambian los precios, se publicarán con antelación y nunca se cobrará nada sin la aceptación expresa del club.</p>
+          <p>Para jugadores e invitados, consultar los torneos e inscribirse en ellos a través de {{ L.brand }} es gratuito. El precio de la inscripción en cada torneo lo fija y lo cobra el club organizador.</p>
 
           <h2>8. Suspensión y baja</h2>
           <p>Puedes dejar de usar el servicio y solicitar la baja de tu cuenta en cualquier momento escribiendo a <mp-fill [v]="L.email" />. Se podrá suspender una cuenta que incumpla estas condiciones o haga un uso fraudulento del servicio, informando previamente al usuario salvo en casos graves.</p>
