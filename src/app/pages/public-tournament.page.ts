@@ -1,5 +1,6 @@
 import { LoadingComponent } from '../shared/loading.component';
-import { Component, computed, effect, inject, input, signal } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, input, signal } from '@angular/core';
+import { REFRESH_MS, clockTime, shouldRefresh } from './public-refresh';
 import { ApiService } from '../core/api.service';
 import { Board, CategoryBoard } from '../core/models';
 import { categoryColor, range } from '../core/format';
@@ -44,6 +45,11 @@ import { StatsService, TournamentSection } from '../core/stats.service';
           <button [class.on]="tab() === 'rules'" (click)="openTab('rules')">Normas</button>
           @if (b.tournament.registrationOpen) { <button [class.on]="tab() === 'signup'" (click)="openTab('signup')">Inscripción</button> }
         </div>
+        @if (live() && updatedText()) {
+          <p class="updated tiny muted" title="La página se actualiza sola cada 30 segundos">
+            <span class="pulse"></span>Resultados al día · actualizado a las {{ updatedText() }}
+          </p>
+        }
 
         @if (tab() === 'draws' || tab() === 'schedule') { <mp-my-matches [board]="b" /> }
         @switch (tab()) {
@@ -99,6 +105,9 @@ import { StatsService, TournamentSection } from '../core/stats.service';
   `,
   styles: [`
     .honor-chip { color: var(--gold-ink); font-weight: 600; }
+    .updated { display: flex; align-items: center; gap: 7px; margin: -4px 0 12px; }
+    .pulse { width: 7px; height: 7px; border-radius: 50%; background: #2e9d5b; animation: pulse 2s ease-in-out infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
     .dl { display: flex; justify-content: flex-end; align-items: center; gap: 4px; margin-top: 10px; }
     .dl-btn { background: none; border: 0; padding: 4px 8px; border-radius: 6px; font: 500 .82rem var(--body); color: var(--ink-2); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--rule); }
     .dl-btn:hover { color: var(--ink); background: var(--glass); }
@@ -145,11 +154,35 @@ export class PublicTournamentPage {
   hasHonor = computed(() => !!this.board()?.categories.some(c => podium(c).done));
   dates = computed(() => this.board() ? range(this.board()!.tournament.startDate, this.board()!.tournament.endDate) : '');
 
+  /** Hora (ms) de la última vez que se cargaron los datos. */
+  updatedAt = signal(0);
+  /** Mientras el torneo está en juego, los datos se actualizan solos. */
+  live = computed(() => shouldRefresh(this.board()));
+  updatedText = computed(() => this.updatedAt() ? clockTime(this.updatedAt()) : '');
+  private loading = false;
+
   constructor() {
     effect(() => {
       const s = this.slug();
-      this.api.publicBoard(s).then(b => this.board.set(b)).catch(e => this.error.set(e.message));
+      this.api.publicBoard(s).then(b => { this.board.set(b); this.updatedAt.set(Date.now()); })
+        .catch(e => this.error.set(e.message));
     });
+    // Resultados al día sin recargar: cada 30 s con el torneo en juego y la página a la vista. En segundo plano se
+    // pausa y, al volver, se actualiza en el momento. No cambia la pestaña, la categoría ni lo escrito en el buscador.
+    const timer = setInterval(() => this.refresh(), REFRESH_MS);
+    const onVisible = () => { if (Date.now() - this.updatedAt() >= REFRESH_MS / 2) this.refresh(); };
+    document.addEventListener('visibilitychange', onVisible);
+    inject(DestroyRef).onDestroy(() => { clearInterval(timer); document.removeEventListener('visibilitychange', onVisible); });
+  }
+
+  /** Vuelve a pedir los datos si toca (si falla, se queda con los que hay y lo intenta en la siguiente vuelta). */
+  private refresh() {
+    if (this.loading || document.hidden || this.poster() || !shouldRefresh(this.board())) return;
+    this.loading = true;
+    this.api.publicBoard(this.slug())
+      .then(b => { this.board.set(b); this.updatedAt.set(Date.now()); })
+      .catch(() => { /* sin conexión un momento: se reintenta en 30 s */ })
+      .finally(() => this.loading = false);
   }
 
   /** Cambiar de pestaña (se cuenta para las estadísticas anónimas). */
