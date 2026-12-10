@@ -37,7 +37,7 @@ import { AssetPipe } from '../../core/asset-url';
         @for (r of copies(); track r.id) {
           <div class="copy-row" [class.rejected]="r.status === 'REJECTED'">
             <div>
-              <b>{{ r.name }}</b> <span class="tiny muted">copia de «{{ r.sourceName }}» · desde el {{ day(r.startDate) }}</span>
+              <b>{{ r.name }}</b><span class="tiny muted"> · copia de «{{ r.sourceName }}» · desde el {{ day(r.startDate) }}</span>
               @if (r.status === 'PENDING') {
                 <div class="small">Copia solicitada · <b>pendiente de aprobación</b>. Te avisaremos por email cuando esté lista.</div>
               } @else {

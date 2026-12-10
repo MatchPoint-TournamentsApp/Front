@@ -195,7 +195,7 @@ export class AdminTournamentsComponent {
     : this.filter() === 'pending' ? 'No hay solicitudes pendientes.' : 'No hay torneos en esta lista.');
 
   dates(t: AdminTournament) { return range(t.startDate, t.endDate); }
-  day(d: string) { return range(d, d); }
+  day(d: string) { const t = range(d, d); return t.charAt(0).toLowerCase() + t.slice(1); }
 
   async approveCopy(r: AdminCopy, payment: PaymentRequest | null | undefined) {
     if (payment === undefined) { this.copyDialog.set(null); return; }
