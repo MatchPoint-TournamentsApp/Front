@@ -87,8 +87,9 @@ interface Form {
     }
 
     @if (form(); as f) {
-      <div class="backdrop" (click)="form.set(null)">
-        <form class="modal stack" style="width:min(720px,100%)" (click)="$event.stopPropagation()" #pform="ngForm" mpForm (ngSubmit)="save(f, pform)" novalidate>
+      <!-- no se cierra al pulsar fuera (se perdería lo escrito): solo con la ✕ -->
+      <div class="backdrop">
+        <form class="modal stack" style="width:min(720px,100%)" #pform="ngForm" mpForm (ngSubmit)="save(f, pform)" novalidate>
           <div class="modal-head"><h3>{{ f.id ? 'Editar pareja' : 'Nueva pareja' }} @if (f.id) { <span class="muted small">{{ cat()?.name }}</span> }</h3>
             <button type="button" class="icon-btn" (click)="form.set(null)" aria-label="Cerrar">✕</button></div>
           <mp-form-errors [form]="pform" />
