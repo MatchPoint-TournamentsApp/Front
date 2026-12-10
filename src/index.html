@@ -19,6 +19,21 @@
   <meta property="og:image:width" content="800">
   <meta property="og:image:height" content="800">
   <meta name="twitter:card" content="summary">
+
+  <!-- Tras un despliegue, si no carga un archivo de la web (versión anterior en caché), recarga una vez.
+       Lo mismo que core/chunk-reload.ts, pero para el arranque, antes de que exista Angular. -->
+  <script>
+    addEventListener('error', function (e) {
+      var el = e.target, url = el && (el.src || el.href);
+      if (!url || (el.tagName !== 'SCRIPT' && el.tagName !== 'LINK') || url.indexOf(location.origin) !== 0) return;
+      try {
+        var last = Number(sessionStorage.getItem('mp-chunk-reload') || 0);
+        if (last && Date.now() - last < 30000) return;
+        sessionStorage.setItem('mp-chunk-reload', String(Date.now()));
+      } catch (_) {}
+      location.reload();
+    }, true);
+  </script>
 </head>
 <body>
   <app-root></app-root>
