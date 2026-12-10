@@ -7,7 +7,7 @@ export const LEGAL = {
   titular: 'Cristo Macías',
   nif: '[completar: NIF/CIF]',
   address: 'Mérida, Extremadura, España',
-  email: 'cristomac.izaguirre@gmail.com',
+  email: 'info@matchzonesports.com',
   registry: 'No aplica (persona física, sin inscripción en el Registro Mercantil)',
   updated: '10 de diciembre de 2026',
 };
