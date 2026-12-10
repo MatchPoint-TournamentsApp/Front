@@ -1,7 +1,7 @@
 import { LoadingComponent } from '../../shared/loading.component';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { ApiService } from '../../core/api.service';
-import { AdminAction, AdminClub, AdminContactMessage, AdminOverview, AdminPayment, AdminTournament, AdminUser } from '../../core/models';
+import { AdminAction, AdminClub, AdminContactMessage, AdminCopy, AdminOverview, AdminPayment, AdminTournament, AdminUser } from '../../core/models';
 import { ToastService } from '../../core/toast.service';
 import { AdminAccountingComponent } from './admin-accounting.component';
 import { ACTION_LABEL, dateTime } from './admin-format';
@@ -55,7 +55,7 @@ type Tab = 'tournaments' | 'clubs' | 'messages' | 'accounting' | 'stats' | 'user
         <mp-loading text="Cargando el panel…" />
       } @else {
         @switch (tab()) {
-          @case ('tournaments') { <mp-admin-tournaments [tournaments]="tournaments()" (changed)="load()" /> }
+          @case ('tournaments') { <mp-admin-tournaments [tournaments]="tournaments()" [copies]="copies()" (changed)="load()" /> }
           @case ('clubs') { <mp-admin-clubs [clubs]="clubs()" (changed)="load()" /> }
           @case ('messages') { <mp-admin-messages [messages]="messages()" (changed)="load()" /> }
           @case ('accounting') { <mp-admin-accounting [payments]="payments()" (changed)="load()" /> }
@@ -99,6 +99,7 @@ export class AdminPage implements OnInit {
   error = signal('');
   overview = signal<AdminOverview | null>(null);
   tournaments = signal<AdminTournament[]>([]);
+  copies = signal<AdminCopy[]>([]);
   payments = signal<AdminPayment[]>([]);
   users = signal<AdminUser[]>([]);
   actions = signal<AdminAction[]>([]);
@@ -120,6 +121,7 @@ export class AdminPage implements OnInit {
       this.actions.set(a);
       this.messages.set(m);
       this.clubs.set(c);
+      this.copies.set(await this.api.adminCopies().catch(() => []));
     } catch (e) {
       this.error.set((e as Error).message);
       this.toast.error(e);

@@ -2,7 +2,8 @@ import { LoadingComponent } from '../../shared/loading.component';
 import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
-import { Club, TournamentSummary, TrashedTournament } from '../../core/models';
+import { Club, CopyRequestView, TournamentSummary, TrashedTournament } from '../../core/models';
+import { ConfirmService } from '../../core/confirm.service';
 import { range, shortDate } from '../../core/format';
 import { ToastService } from '../../core/toast.service';
 import { TournamentCardComponent } from '../tournament-card.component';
@@ -33,6 +34,19 @@ import { AssetPipe } from '../../core/asset-url';
             <a [routerLink]="['/panel/club', c.id, 'editar']">Corrige los datos de la entidad</a> y lo revisaremos de nuevo.</div>
         }
         <div class="section"><span class="eyebrow">Torneos del club</span></div>
+        @for (r of copies(); track r.id) {
+          <div class="copy-row" [class.rejected]="r.status === 'REJECTED'">
+            <div>
+              <b>{{ r.name }}</b> <span class="tiny muted">copia de «{{ r.sourceName }}» · desde el {{ day(r.startDate) }}</span>
+              @if (r.status === 'PENDING') {
+                <div class="small">Copia solicitada · <b>pendiente de aprobación</b>. Te avisaremos por email cuando esté lista.</div>
+              } @else {
+                <div class="small"><b>No aprobada.</b> {{ r.reason }}</div>
+              }
+            </div>
+            @if (r.status === 'PENDING') { <button class="btn ghost sm" (click)="cancelCopy(r)" [disabled]="busy()">Anular</button> }
+          </div>
+        }
         @if (!tournaments().length) {
           <div class="panel empty">
             <h3>Todavía no hay torneos</h3>
@@ -73,13 +87,19 @@ import { AssetPipe } from '../../core/asset-url';
     .trash summary { cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
     .trash-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; background: #fff;
       border: 1px solid var(--rule); border-radius: var(--r-md); margin-top: 8px; flex-wrap: wrap; }
+    .copy-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; margin-bottom: 12px;
+      background: var(--warn-bg); border: 1px solid var(--rule); border-radius: var(--r-md); flex-wrap: wrap; }
+    .copy-row.rejected { background: #fff; }
     .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 16px; }
   `],
 })
 export class ClubPage implements OnInit {
   private api = inject(ApiService);
   private toast = inject(ToastService);
+  private confirm = inject(ConfirmService);
   id = input.required<string>();
+  /** Copias de torneo pendientes o rechazadas hace poco (las aprobadas ya son torneos). */
+  copies = signal<CopyRequestView[]>([]);
   club = signal<Club | null>(null);
   tournaments = signal<TournamentSummary[]>([]);
   trash = signal<TrashedTournament[]>([]);
@@ -93,7 +113,19 @@ export class ClubPage implements OnInit {
       this.club.set(c);
       this.tournaments.set(t);
       this.trash.set(d);
+      const month = Date.now() - 30 * 86_400_000;
+      const copies = await this.api.tournamentCopies(this.id()).catch(() => []);
+      this.copies.set(copies.filter(r => r.status === 'PENDING' || (r.status === 'REJECTED' && Date.parse(r.decidedAt ?? '') > month)));
     } catch (e) { this.toast.error(e); }
+  }
+
+  async cancelCopy(r: CopyRequestView) {
+    if (!(await this.confirm.ask({ title: `¿Anular la copia «${r.name}»?`, message: 'Se borrará la solicitud. Podrás pedirla otra vez cuando quieras.',
+      ok: 'Anular', danger: true }))) return;
+    this.busy.set(true);
+    try { await this.api.cancelTournamentCopy(r.id); this.toast.ok('Solicitud anulada'); await this.load(); }
+    catch (e) { this.toast.error(e); }
+    finally { this.busy.set(false); }
   }
 
   dates(t: TrashedTournament) { return range(t.startDate, t.endDate); }

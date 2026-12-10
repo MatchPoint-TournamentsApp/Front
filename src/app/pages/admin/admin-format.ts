@@ -5,6 +5,8 @@ export function dateTime(s?: string | null) { return s ? dt.format(new Date(s)).
 
 export const ACTION_LABEL: Record<string, string> = {
   APPROVE_TOURNAMENT: 'Activó un torneo',
+  APPROVE_COPY: 'Aprobó una copia de torneo',
+  REJECT_COPY: 'Rechazó una copia de torneo',
   REVOKE_TOURNAMENT: 'Quitó la activación',
   ADD_PAYMENT: 'Apuntó un cobro',
   DELETE_PAYMENT: 'Borró un cobro',

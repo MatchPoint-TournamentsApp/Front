@@ -1,7 +1,8 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../core/api.service';
-import { AdminTournament, PaymentRequest } from '../../core/models';
+import { AdminCopy, AdminTournament, PaymentRequest } from '../../core/models';
 import { range, STATUS_LABEL } from '../../core/format';
 import { ToastService } from '../../core/toast.service';
 import { ConfirmService } from '../../core/confirm.service';
@@ -14,7 +15,7 @@ type Filter = 'pending' | 'inactive' | 'active' | 'all' | 'trash';
 /** Solicitudes de activación y todos los torneos, con los arreglos del administrador. */
 @Component({
   selector: 'mp-admin-tournaments',
-  imports: [RouterLink, PaymentDialogComponent],
+  imports: [RouterLink, FormsModule, PaymentDialogComponent],
   template: `
     <div class="row between head">
       <div class="seg" role="tablist" aria-label="Filtrar torneos">
@@ -26,6 +27,43 @@ type Filter = 'pending' | 'inactive' | 'active' | 'all' | 'trash';
       </div>
       <input class="search" type="search" placeholder="Buscar torneo, club o email" [value]="q()" (input)="q.set($any($event.target).value)" aria-label="Buscar torneo">
     </div>
+
+    @if (copies().length && (filter() === 'pending' || filter() === 'all')) {
+      <h3 class="copies-title">Copias de torneo <span class="chip warn">{{ copies().length }}</span></h3>
+      @for (r of copies(); track r.id) {
+        <article class="panel item req">
+          <div class="main">
+            <div class="title"><h3>{{ r.name }}</h3><span class="chip warn">Copia solicitada · {{ when(r.createdAt) }}</span></div>
+            <div class="meta small muted">
+              <span><b>{{ r.clubName }}</b></span>
+              <span>Copia de «{{ r.sourceName }}»</span>
+              <span>Empieza el {{ day(r.startDate) }}</span>
+            </div>
+            <div class="contact small">
+              <span>{{ r.ownerName || 'Sin nombre' }}</span>
+              @if (r.ownerEmail) { <a [href]="'mailto:' + r.ownerEmail">{{ r.ownerEmail }}</a> }
+              @if (r.ownerPhone; as phone) { <a [href]="'tel:' + phone.replace(' ', '')">{{ phone }}</a> }
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn ball sm" (click)="copyDialog.set(r)">Aprobar</button>
+            <button class="btn ghost sm" (click)="rejecting.set(r.id); reason = ''">Rechazar</button>
+            @if (r.sourceId) { <a class="btn ghost sm" [routerLink]="['/panel/torneo', r.sourceId]">Ver origen</a> }
+          </div>
+          @if (rejecting() === r.id) {
+            <div class="reject stack">
+              <label class="field"><span>Motivo (se lo enviaremos al club)</span>
+                <textarea [(ngModel)]="reason" rows="2" maxlength="500" placeholder="Ej.: Pendiente del pago del torneo anterior"></textarea></label>
+              <div class="row end">
+                <button class="btn ghost sm" (click)="rejecting.set(null)">Cancelar</button>
+                <button class="btn danger sm" (click)="rejectCopy(r)" [disabled]="busy() || !reason.trim()">Rechazar copia</button>
+              </div>
+            </div>
+          }
+        </article>
+      }
+      <h3 class="copies-title">Activación de torneos</h3>
+    }
 
     @for (t of shown(); track t.id) {
       <article class="panel item" [class.req]="isPending(t)">
@@ -80,9 +118,16 @@ type Filter = 'pending' | 'inactive' | 'active' | 'all' | 'trash';
     @if (dialog(); as d) {
       <mp-payment-dialog [t]="d.t" [mode]="d.mode" [busy]="busy()" (done)="saveDialog(d.t, d.mode, $event)" />
     }
+    @if (copyDialog(); as r) {
+      <mp-payment-dialog [t]="{ name: r.name, clubName: r.clubName }" mode="approve" [busy]="busy()" heading="Aprobar copia de torneo"
+        hint="Se creará el torneo con la configuración de «{{ r.sourceName }}» y quedará activado para generar los cuadros."
+        (done)="approveCopy(r, $event)" />
+    }
   `,
   styles: [`
     .head { margin-bottom: 16px; }
+    .reject { width: 100%; }
+    .copies-title { font-size: 1rem; font-weight: 500; margin: 18px 0 10px; display: flex; align-items: center; gap: 8px; }
     .seg .count { font-family: var(--display); color: var(--ink-3); margin-left: 4px; }
     .seg button.on .count { color: inherit; }
     .search { max-width: 280px; }
@@ -110,6 +155,11 @@ export class AdminTournamentsComponent {
   private toast = inject(ToastService);
   private confirm = inject(ConfirmService);
   tournaments = input.required<AdminTournament[]>();
+  /** Copias de torneo pendientes de aprobar. */
+  copies = input<AdminCopy[]>([]);
+  copyDialog = signal<AdminCopy | null>(null);
+  rejecting = signal<string | null>(null);
+  reason = '';
   changed = output<void>();
 
   filter = signal<Filter>('pending');
@@ -145,6 +195,30 @@ export class AdminTournamentsComponent {
     : this.filter() === 'pending' ? 'No hay solicitudes pendientes.' : 'No hay torneos en esta lista.');
 
   dates(t: AdminTournament) { return range(t.startDate, t.endDate); }
+  day(d: string) { return range(d, d); }
+
+  async approveCopy(r: AdminCopy, payment: PaymentRequest | null | undefined) {
+    if (payment === undefined) { this.copyDialog.set(null); return; }
+    this.busy.set(true);
+    try {
+      await this.api.adminApproveCopy(r.id, payment);
+      this.toast.ok(`«${r.name}» creado y activado; hemos avisado al club por email`);
+      this.copyDialog.set(null);
+      this.changed.emit();
+    } catch (e) { this.toast.error(e); }
+    finally { this.busy.set(false); }
+  }
+
+  async rejectCopy(r: AdminCopy) {
+    this.busy.set(true);
+    try {
+      await this.api.adminRejectCopy(r.id, this.reason.trim());
+      this.toast.ok('Copia rechazada; hemos avisado al club');
+      this.rejecting.set(null);
+      this.changed.emit();
+    } catch (e) { this.toast.error(e); }
+    finally { this.busy.set(false); }
+  }
   status(t: AdminTournament) { return STATUS_LABEL[t.status]; }
 
   async saveDialog(t: AdminTournament, mode: 'approve' | 'payment', payment: PaymentRequest | null | undefined) {

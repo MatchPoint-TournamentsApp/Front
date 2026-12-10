@@ -17,14 +17,14 @@ import { METHODS, METHOD_LABEL } from './accounting';
       <div class="modal" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="pay-title">
         <div class="modal-head">
           <div>
-            <h3 id="pay-title">{{ mode() === 'approve' ? 'Activar torneo' : 'Apuntar cobro' }}</h3>
+            <h3 id="pay-title">{{ heading() || (mode() === 'approve' ? 'Activar torneo' : 'Apuntar cobro') }}</h3>
             <div class="small muted">{{ t().name }} · {{ t().clubName }}</div>
           </div>
           <button class="icon-btn" type="button" (click)="done.emit(undefined)" aria-label="Cerrar">✕</button>
         </div>
         <form #f="ngForm" mpForm (ngSubmit)="save(f)" novalidate class="stack">
           @if (mode() === 'approve') {
-            <p class="small muted">Al activarlo, el club podrá generar y regenerar los cuadros de este torneo hasta que empiece.</p>
+            <p class="small muted">{{ hint() || 'Al activarlo, el club podrá generar y regenerar los cuadros de este torneo hasta que empiece.' }}</p>
             <label class="switch"><input type="checkbox" name="charged" [(ngModel)]="charged"> He recibido el pago</label>
           }
           @if (charged() || mode() === 'payment') {
@@ -56,7 +56,11 @@ import { METHODS, METHOD_LABEL } from './accounting';
   styles: [`.modal { width: min(520px, 100%); } .switch { font-weight: 500; }`],
 })
 export class PaymentDialogComponent {
-  t = input.required<AdminTournament>();
+  /** Torneo (o copia pedida) del que se trata: basta con su nombre y el de su club. */
+  t = input.required<Pick<AdminTournament, 'name' | 'clubName'>>();
+  /** Título y explicación propios (p. ej. al aprobar una copia de torneo). */
+  heading = input('');
+  hint = input('');
   mode = input<'approve' | 'payment'>('approve');
   busy = input(false);
   done = output<PaymentRequest | null | undefined>();

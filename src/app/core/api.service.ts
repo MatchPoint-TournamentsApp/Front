@@ -40,6 +40,10 @@ export class ApiService {
   // torneos
   clubTournaments(clubId: string) { return this.get<M.TournamentSummary[]>(`/clubs/${clubId}/tournaments`); }
   createTournament(clubId: string, b: M.TournamentRequest) { return this.post<M.Tournament>(`/clubs/${clubId}/tournaments`, b); }
+  /** Pedir un torneo nuevo con la configuración de otro del club (se crea cuando MatchZone lo aprueba). */
+  requestTournamentCopy(clubId: string, b: M.CopyRequest) { return this.post<M.CopyRequestView>(`/clubs/${clubId}/tournament-copies`, b); }
+  tournamentCopies(clubId: string) { return this.get<M.CopyRequestView[]>(`/clubs/${clubId}/tournament-copies`); }
+  cancelTournamentCopy(id: string) { return this.del(`/tournament-copies/${id}`); }
   tournament(id: string) { return this.get<M.Tournament>(`/tournaments/${id}`); }
   updateTournament(id: string, b: M.TournamentRequest) { return this.put<M.Tournament>(`/tournaments/${id}`, b); }
   /** Guía de configuración terminada (true) o para volver a abrirla (false). */
@@ -127,6 +131,11 @@ export class ApiService {
   // administración (solo SUPERADMIN)
   adminOverview() { return this.get<M.AdminOverview>('/admin/overview'); }
   adminTournaments() { return this.get<M.AdminTournament[]>('/admin/tournaments'); }
+  adminCopies() { return this.get<M.AdminCopy[]>('/admin/tournament-copies'); }
+  adminApproveCopy(id: string, payment: M.PaymentRequest | null) {
+    return this.post<{ tournamentId: string }>(`/admin/tournament-copies/${id}/approve`, { payment });
+  }
+  adminRejectCopy(id: string, reason: string) { return this.post<void>(`/admin/tournament-copies/${id}/reject`, { reason }); }
   adminApprove(id: string, payment: M.PaymentRequest | null) { return this.post<void>(`/admin/tournaments/${id}/approve`, { payment }); }
   adminRevoke(id: string) { return this.post<void>(`/admin/tournaments/${id}/revoke`); }
   adminAddPayment(id: string, b: M.PaymentRequest) { return this.post<M.AdminPayment>(`/admin/tournaments/${id}/payments`, b); }

@@ -228,3 +228,15 @@ export interface StatsTournamentDetail {
   tournament: StatsTournamentRow; from?: string | null; to?: string | null; days: StatsDay[]; hours: StatsCount[];
   tabs: StatsCount[]; sources: StatsCount[]; devices: StatsCount[]; sponsors: StatsSponsorRow[];
 }
+
+// ------------------------------------------------------------ copias de torneo
+export type CopyStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
+export interface CopyRequest { sourceId: string; name: string; startDate: string; }
+export interface CopyRequestView {
+  id: string; sourceId: string | null; sourceName: string; name: string; startDate: string; status: CopyStatus;
+  reason: string | null; tournamentId: string | null; createdAt: string; decidedAt: string | null;
+}
+export interface AdminCopy {
+  id: string; clubId: string; clubName: string; ownerName: string | null; ownerEmail: string | null; ownerPhone: string | null;
+  sourceId: string | null; sourceName: string; name: string; startDate: string; createdAt: string;
+}
