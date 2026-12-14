@@ -31,6 +31,7 @@ import { TrPipe } from './core/tr.pipe';
             <a routerLink="/entrar" routerLinkActive="on">{{ 'Entrar' | tr }}</a>
             <a routerLink="/registro" class="btn ball sm">{{ 'Crear cuenta' | tr }}</a>
           }
+          <mp-lang-switch />
         </nav>
       </div>
       <hr class="gold-rule">
@@ -61,7 +62,6 @@ import { TrPipe } from './core/tr.pipe';
         <a routerLink="/aviso-legal">{{ 'Aviso legal' | tr }}</a>
         <a routerLink="/privacidad">{{ 'Privacidad' | tr }}</a>
         <a routerLink="/condiciones">{{ 'Condiciones de uso' | tr }}</a>
-        <mp-lang-switch class="lang" />
       </div>
     </footer>
     <mp-confirm-dialog />
@@ -103,7 +103,6 @@ import { TrPipe } from './core/tr.pipe';
     .legal { max-width: var(--page-max); margin: 0 auto; padding: 14px var(--gutter) 22px; border-top: 1px solid var(--night-3); display: flex; flex-wrap: wrap; gap: 6px 22px; }
     .legal a { color: var(--cream-2); font-size: .78rem; letter-spacing: .04em; text-decoration: none; opacity: .8; }
     .legal a:hover { color: var(--cream); opacity: 1; }
-    .legal .lang { margin-left: auto; margin-top: -4px; }
     @media (max-width: 680px) {
       .foot .inner { flex-direction: column; align-items: flex-start; }
       .foot nav { display: flex; flex-direction: row; width: auto; padding: 0; justify-content: flex-start; }
