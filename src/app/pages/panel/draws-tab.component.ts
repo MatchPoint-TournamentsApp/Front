@@ -6,14 +6,15 @@ import { PosterComponent } from '../../shared/poster.component';
 import { HonorBoardComponent } from '../../shared/honor-board.component';
 import { podium } from '../../shared/honor';
 import { TvModeComponent } from './tv-mode.component';
+import { TrPipe } from '../../core/tr.pipe';
 
 /** Ver los cuadros, meter resultados y descargar carteles (generar está en la cabecera del torneo). */
 @Component({
   selector: 'mp-draws-tab',
-  imports: [CategoryBoardComponent, HonorBoardComponent, PosterComponent, TvModeComponent],
+  imports: [TrPipe, CategoryBoardComponent, HonorBoardComponent, PosterComponent, TvModeComponent],
   template: `
     @if (!anyGenerated()) {
-      <div class="panel empty"><h3>Aún no hay cuadros</h3><p>Genéralos con el botón de arriba cuando tengas las parejas.</p></div>
+      <div class="panel empty"><h3>{{ 'Aún no hay cuadros' | tr }}</h3><p>{{ 'Genéralos con el botón de arriba cuando tengas las parejas.' | tr }}</p></div>
     }
     @if (board().categories.length && anyGenerated()) {
       <div class="row between bar">
@@ -21,31 +22,31 @@ import { TvModeComponent } from './tv-mode.component';
           @for (c of board().categories; track c.category.id) {
             <button [class.on]="!honor() && c.category.id === current()?.category?.id" (click)="catId.set(c.category.id)">
               <span class="dot" [style.background]="color(c)"></span>{{ c.category.name }}
-              @if (liveIn(c)) { <span class="live cat-live" [title]="liveIn(c) + ' en juego'"></span> }
+              @if (liveIn(c)) { <span class="live cat-live" [title]="'{n} en juego' | tr: { n: liveIn(c) }"></span> }
             </button>
           }
-          @if (hasHonor()) { <button class="honor-chip" [class.on]="honor()" (click)="catId.set('honor')">🏆 Cuadro de honor</button> }
+          @if (hasHonor()) { <button class="honor-chip" [class.on]="honor()" (click)="catId.set('honor')">🏆 {{ 'Cuadro de honor' | tr }}</button> }
         </div>
         @if (!honor() && current(); as c) {
-          @if (c.category.drawGenerated) { <span class="small muted">{{ format(c) }}. Pulsa un partido para meter el resultado.</span> }
+          @if (c.category.drawGenerated) { <span class="small muted">{{ format(c) }}. {{ 'Pulsa un partido para meter el resultado.' | tr }}</span> }
         }
       </div>
       @if (honor()) {
         <mp-honor-board [board]="board()" />
         <div class="dl">
-                <button class="tv-btn" (click)="tv.set(true)" title="Presentación a pantalla completa para un televisor del club">▶ Modo TV</button>
-                <span class="tiny muted dl-label">Descargar</span>
+                <button class="tv-btn" (click)="tv.set(true)" [title]="'Presentación a pantalla completa para un televisor del club' | tr">▶ {{ 'Modo TV' | tr }}</button>
+                <span class="tiny muted dl-label">{{ 'Descargar' | tr }}</span>
                 <button class="dl-btn" (click)="openPoster('pdf')">PDF</button>
-                <button class="dl-btn" (click)="openPoster('png')">Imagen</button>
+                <button class="dl-btn" (click)="openPoster('png')">{{ 'Imagen' | tr }}</button>
               </div>
       } @else if (current(); as c) {
         <mp-category-board [board]="c" [admin]="true" (matchClick)="matchClick.emit($event)" />
         @if (c.category.drawGenerated) {
         <div class="dl">
-                <button class="tv-btn" (click)="tv.set(true)" title="Presentación a pantalla completa para un televisor del club">▶ Modo TV</button>
-                <span class="tiny muted dl-label">Descargar</span>
+                <button class="tv-btn" (click)="tv.set(true)" [title]="'Presentación a pantalla completa para un televisor del club' | tr">▶ {{ 'Modo TV' | tr }}</button>
+                <span class="tiny muted dl-label">{{ 'Descargar' | tr }}</span>
                 <button class="dl-btn" (click)="openPoster('pdf')">PDF</button>
-                <button class="dl-btn" (click)="openPoster('png')">Imagen</button>
+                <button class="dl-btn" (click)="openPoster('png')">{{ 'Imagen' | tr }}</button>
               </div>
         }
       }

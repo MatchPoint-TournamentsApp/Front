@@ -5,31 +5,32 @@ import { ApiService } from '../../core/api.service';
 import { Profile } from '../../core/models';
 import { ToastService } from '../../core/toast.service';
 import { AssetPipe } from '../../core/asset-url';
+import { TrPipe } from '../../core/tr.pipe';
 
 @Component({
   selector: 'mp-dashboard',
-  imports: [AssetPipe, LoadingComponent, RouterLink],
+  imports: [TrPipe, AssetPipe, LoadingComponent, RouterLink],
   template: `
     <div class="page">
       @if (me(); as p) {
         <div class="page-head">
-          <div><span class="eyebrow">Tu panel</span><h1>Hola{{ p.fullName ? ', ' + first(p.fullName) : '' }}</h1><p class="muted">Gestiona tus clubes y sus torneos.</p></div>
-          @if (p.clubs.length) { <a class="btn ghost" routerLink="/panel/club/nuevo">Añadir otro club</a> }
+          <div><span class="eyebrow">{{ 'Tu panel' | tr }}</span><h1>{{ p.fullName ? ('Hola, {n}' | tr: { n: first(p.fullName) }) : ('Hola' | tr) }}</h1><p class="muted">{{ 'Gestiona tus clubes y sus torneos.' | tr }}</p></div>
+          @if (p.clubs.length) { <a class="btn ghost" routerLink="/panel/club/nuevo">{{ 'Añadir otro club' | tr }}</a> }
         </div>
         @if (!p.clubs.length) {
           <div class="panel empty">
-            <h3>Da de alta tu club para organizar torneos</h3>
-            <p>Necesitamos el nombre, el logo, la dirección, el horario y las pistas. Te lleva un par de minutos.</p>
-            <a class="btn lg ball" routerLink="/panel/club/nuevo">Dar de alta mi club</a>
+            <h3>{{ 'Da de alta tu club para organizar torneos' | tr }}</h3>
+            <p>{{ 'Necesitamos el nombre, el logo, la dirección, el horario y las pistas. Te lleva un par de minutos.' | tr }}</p>
+            <a class="btn lg ball" routerLink="/panel/club/nuevo">{{ 'Dar de alta mi club' | tr }}</a>
           </div>
         } @else {
           <div class="clubs">
             @for (c of p.clubs; track c.id) {
               <a class="club" [routerLink]="['/panel/club', c.id]">
                 <div class="logo">@if (c.logoUrl) { <img [src]="c.logoUrl | asset" alt=""> } @else { <span>{{ c.name.charAt(0) }}</span> }</div>
-                <div class="who"><h3>{{ c.name }}</h3><span class="muted small">{{ c.city || 'Ver torneos' }}</span>
-                  @if (c.verificationStatus === 'PENDING') { <span class="chip warn">Pendiente de verificación</span> }
-                  @if (c.verificationStatus === 'REJECTED') { <span class="chip warn">Verificación rechazada</span> }</div>
+                <div class="who"><h3>{{ c.name }}</h3><span class="muted small">{{ c.city || ('Ver torneos' | tr) }}</span>
+                  @if (c.verificationStatus === 'PENDING') { <span class="chip warn">{{ 'Pendiente de verificación' | tr }}</span> }
+                  @if (c.verificationStatus === 'REJECTED') { <span class="chip warn">{{ 'Verificación rechazada' | tr }}</span> }</div>
                 <span class="go" aria-hidden="true">→</span>
               </a>
             }
@@ -37,11 +38,11 @@ import { AssetPipe } from '../../core/asset-url';
         }
       } @else if (error()) {
         <div class="panel empty">
-          <h3>No hemos podido cargar tu panel</h3>
+          <h3>{{ 'No hemos podido cargar tu panel' | tr }}</h3>
           <p>{{ error() }}</p>
-          <button class="btn" (click)="load()">Reintentar</button>
+          <button class="btn" (click)="load()">{{ 'Reintentar' | tr }}</button>
         </div>
-      } @else { <mp-loading text="Cargando tus clubes…" /> }
+      } @else { <mp-loading [text]="'Cargando tus clubes…' | tr" /> }
     </div>
   `,
   styles: [`

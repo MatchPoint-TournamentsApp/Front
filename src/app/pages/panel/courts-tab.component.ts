@@ -5,7 +5,8 @@ import { categoryColor, dayName, hhmm, pairLabel, shortDate } from '../../core/f
 import { isLate, playKey } from '../../core/playtime';
 import { UnpaidCheckService } from '../../core/unpaid-check.service';
 import { ToastService } from '../../core/toast.service';
-import { locale } from '../../core/i18n';
+import { locale, tr } from '../../core/i18n';
+import { TrPipe } from '../../core/tr.pipe';
 
 /** Partido con los datos ya resueltos para pintarlo. */
 interface Row {
@@ -19,32 +20,33 @@ interface Slot { key: string; date: string; time: string; rows: Row[]; }
  */
 @Component({
   selector: 'mp-courts-tab',
+  imports: [TrPipe],
   template: `
     <section aria-labelledby="courts-title">
       <div class="head">
-        <h2 id="courts-title">Pistas</h2>
-        <span class="small muted">{{ free() }} libres de {{ courts().length }}</span>
+        <h2 id="courts-title">{{ 'Pistas' | tr }}</h2>
+        <span class="small muted">{{ '{n} libres de {m}' | tr: { n: free(), m: courts().length } }}</span>
       </div>
       <div class="courts">
         @for (c of courts(); track c.id) {
           @if (c.row; as r) {
             <button class="court busy" (click)="matchClick.emit(r.m)" [style.--cat]="r.color"
-                    [attr.aria-label]="c.name + ', en juego: ' + r.p1 + ' contra ' + r.p2 + '. Pulsa para meter el resultado'">
-              <span class="c-top"><b class="c-name">{{ c.name }}</b><span class="live">En juego</span></span>
+                    [attr.aria-label]="'{c}, en juego: {a} contra {b}. Pulsa para meter el resultado' | tr: { c: c.name, a: r.p1, b: r.p2 }">
+              <span class="c-top"><b class="c-name">{{ c.name }}</b><span class="live">{{ 'En juego' | tr }}</span></span>
               <span class="c-cat">{{ r.cat }}@if (r.m.roundName) { · {{ r.m.roundName }} }</span>
               @if (r.m.note) { <span class="mnote c-note"><span>{{ r.m.note }}</span></span> }
               <span class="c-pair">{{ r.p1 }}</span>
-              <span class="c-vs">contra</span>
+              <span class="c-vs">{{ 'contra' | tr }}</span>
               <span class="c-pair">{{ r.p2 }}</span>
               <span class="c-foot">
-                <span class="tiny muted">@if (r.m.startTime) { Previsto {{ hhmm(r.m.startTime) }} · }@if (since(r.m); as s) { empezó {{ s }} }</span>
-                <span class="c-action">Resultado →</span>
+                <span class="tiny muted">@if (r.m.startTime) { {{ 'Previsto {h}' | tr: { h: hhmm(r.m.startTime) } }} · }@if (since(r.m); as s) { {{ 'empezó {h}' | tr: { h: s } }} }</span>
+                <span class="c-action">{{ 'Resultado' | tr }} →</span>
               </span>
             </button>
           } @else {
             <div class="court free">
               <b class="c-name">{{ c.name }}</b>
-              <span class="c-free">Libre</span>
+              <span class="c-free">{{ 'Libre' | tr }}</span>
             </div>
           }
         }
@@ -53,36 +55,36 @@ interface Slot { key: string; date: string; time: string; rows: Row[]; }
 
     <section aria-labelledby="next-title" class="next">
       <div class="head">
-        <h2 id="next-title">Siguientes partidos</h2>
+        <h2 id="next-title">{{ 'Siguientes partidos' | tr }}</h2>
       </div>
       @for (s of shown(); track s.key) {
         <div class="slot">
           <div class="when">
             <span class="time num">{{ s.time }}</span>
             @if (s.date !== today()) { <span class="tiny muted">{{ dayLabel(s.date) }}</span> }
-            @if (late(s.date, s.time)) { <span class="tiny muted">madrugada</span> }
+            @if (late(s.date, s.time)) { <span class="tiny muted">{{ 'madrugada' | tr }}</span> }
           </div>
           <div class="rows">
             @for (r of s.rows; track r.m.id) {
               <div class="row-m" [class.wait]="!r.ready" [style.--cat]="r.color">
                 <div class="info">
                   <span class="cat">{{ r.cat }}@if (r.m.roundName) { <span class="muted"> · {{ r.m.roundName }}</span> }@if (r.m.note) { <span class="mnote rn"><span>{{ r.m.note }}</span></span> }</span>
-                  <span class="pairs"><span>{{ r.p1 }}</span> <span class="muted vs">contra</span> <span>{{ r.p2 }}</span></span>
+                  <span class="pairs"><span>{{ r.p1 }}</span> <span class="muted vs">{{ 'contra' | tr }}</span> <span>{{ r.p2 }}</span></span>
                 </div>
                 <div class="act">
                   @if (!r.ready) {
-                    <span class="tiny muted">Esperando parejas</span>
+                    <span class="tiny muted">{{ 'Esperando parejas' | tr }}</span>
                   } @else if (choosing() === r.m.id) {
-                    <div class="pick" role="group" [attr.aria-label]="'Elige pista para ' + r.p1 + ' contra ' + r.p2">
-                      <span class="tiny muted">¿En qué pista?</span>
+                    <div class="pick" role="group" [attr.aria-label]="'Elige pista para {a} contra {b}' | tr: { a: r.p1, b: r.p2 }">
+                      <span class="tiny muted">{{ '¿En qué pista?' | tr }}</span>
                       @for (c of freeCourts(); track c.id) {
                         <button class="btn ghost sm court-btn" (click)="start(r, c.id, c.name)" [disabled]="busy()">{{ c.name }}</button>
-                      } @empty { <span class="tiny muted">No hay pistas libres</span> }
-                      <button class="btn ghost sm" (click)="choosing.set(null)">Cancelar</button>
+                      } @empty { <span class="tiny muted">{{ 'No hay pistas libres' | tr }}</span> }
+                      <button class="btn ghost sm" (click)="choosing.set(null)">{{ 'Cancelar' | tr }}</button>
                     </div>
                   } @else {
-                    <button class="btn sm" (click)="choosing.set(r.m.id)" [disabled]="!freeCourts().length">Empezar</button>
-                    <button class="icon-btn" (click)="matchClick.emit(r.m)" [attr.aria-label]="'Más opciones: ' + r.p1 + ' contra ' + r.p2" title="Resultado, día y hora">⋯</button>
+                    <button class="btn sm" (click)="choosing.set(r.m.id)" [disabled]="!freeCourts().length">{{ 'Empezar' | tr }}</button>
+                    <button class="icon-btn" (click)="matchClick.emit(r.m)" [attr.aria-label]="'Más opciones: {a} contra {b}' | tr: { a: r.p1, b: r.p2 }" [title]="'Resultado, día y hora' | tr">⋯</button>
                   }
                 </div>
               </div>
@@ -90,10 +92,10 @@ interface Slot { key: string; date: string; time: string; rows: Row[]; }
           </div>
         </div>
       } @empty {
-        <div class="empty"><h3>No quedan partidos por jugar</h3><p>Cuando haya partidos pendientes con día y hora aparecerán aquí.</p></div>
+        <div class="empty"><h3>{{ 'No quedan partidos por jugar' | tr }}</h3><p>{{ 'Cuando haya partidos pendientes con día y hora aparecerán aquí.' | tr }}</p></div>
       }
       @if (slots().length > limit()) {
-        <button class="btn ghost more" (click)="limit.set(limit() + 2)">Ver más horas</button>
+        <button class="btn ghost more" (click)="limit.set(limit() + 2)">{{ 'Ver más horas' | tr }}</button>
       }
     </section>
   `,
@@ -172,7 +174,7 @@ export class CourtsTabComponent {
     const out: Row[] = [];
     for (const cb of this.board().categories) {
       const pairs = new Map<string, BoardPair>(cb.pairs.map(p => [p.id, p]));
-      const name = (s: SlotView) => s.pairId ? pairLabel(pairs.get(s.pairId)) : s.empty ? '—' : (s.placeholder ?? 'Por decidir');
+      const name = (s: SlotView) => s.pairId ? pairLabel(pairs.get(s.pairId)) : s.empty ? '—' : (s.placeholder ?? tr('Por decidir'));
       for (const m of cb.matches) {
         if (m.status !== 'PENDING') continue;
         out.push({ m, cat: cb.category.name, color: categoryColor(cb.category), p1: name(m.slot1), p2: name(m.slot2),
@@ -221,7 +223,7 @@ export class CourtsTabComponent {
     if (!go) { this.busy.set(false); return; }
     try {
       await this.api.startMatch(r.m.id, courtId);
-      this.toast.ok(`${r.cat}: en juego en ${courtName}`);
+      this.toast.ok(tr('{c}: en juego en {p}', { c: r.cat, p: courtName }));
       this.choosing.set(null);
       this.changed.emit();
     } catch (e) { this.toast.error(e); }

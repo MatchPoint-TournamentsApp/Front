@@ -8,27 +8,29 @@ import { normalizeUrl } from '../../core/validation';
 import { FORM_KIT } from '../../shared/forms';
 import { ImageUploadComponent } from '../../shared/image-upload.component';
 import { AssetPipe } from '../../core/asset-url';
+import { TrPipe } from '../../core/tr.pipe';
+import { tr } from '../../core/i18n';
 
 interface Form { id?: string; name: string; website?: string; tier: SponsorTier; }
 
 @Component({
   selector: 'mp-sponsors-tab',
-  imports: [AssetPipe, FormsModule, ImageUploadComponent, FORM_KIT],
+  imports: [TrPipe, AssetPipe, FormsModule, ImageUploadComponent, FORM_KIT],
   template: `
     <div class="row between" style="margin-bottom:14px">
-      <p class="muted" style="margin:0">Aparecen en la página pública y al pie de los carteles PDF. Los principales se muestran más grandes.</p>
-      <button class="btn" (click)="edit()">Añadir patrocinador</button>
+      <p class="muted" style="margin:0">{{ 'Aparecen en la página pública y al pie de los carteles PDF. Los principales se muestran más grandes.' | tr }}</p>
+      <button class="btn" (click)="edit()">{{ 'Añadir patrocinador' | tr }}</button>
     </div>
     @if (!t().sponsors.length) {
-      <div class="panel empty"><h3>Sin patrocinadores</h3><p>Añade los logos de quienes hacen posible el torneo.</p></div>
+      <div class="panel empty"><h3>{{ 'Sin patrocinadores' | tr }}</h3><p>{{ 'Añade los logos de quienes hacen posible el torneo.' | tr }}</p></div>
     } @else {
       <div class="sp">
         @for (s of t().sponsors; track s.id) {
           <div class="panel card">
             <div class="logo">@if (s.logoUrl) { <img [src]="s.logoUrl | asset" [alt]="s.name"> } @else { <b>{{ s.name }}</b> }</div>
             <div class="row between">
-              <div><b>{{ s.name }}</b><br><span class="chip" [class.ball]="s.tier === 'PRINCIPAL'">{{ s.tier === 'PRINCIPAL' ? 'Principal' : 'Colaborador' }}</span></div>
-              <div class="row" style="gap:6px"><button class="btn ghost sm" (click)="edit(s)">Editar</button><button class="btn danger sm" (click)="remove(s)">Quitar</button></div>
+              <div><b>{{ s.name }}</b><br><span class="chip" [class.ball]="s.tier === 'PRINCIPAL'">{{ (s.tier === 'PRINCIPAL' ? 'Principal' : 'Colaborador') | tr }}</span></div>
+              <div class="row" style="gap:6px"><button class="btn ghost sm" (click)="edit(s)">{{ 'Editar' | tr }}</button><button class="btn danger sm" (click)="remove(s)">{{ 'Quitar' | tr }}</button></div>
             </div>
           </div>
         }
@@ -37,18 +39,18 @@ interface Form { id?: string; name: string; website?: string; tier: SponsorTier;
     @if (form(); as f) {
       <div class="backdrop" (click)="form.set(null)">
         <form class="modal stack" (click)="$event.stopPropagation()" #sform="ngForm" mpForm (ngSubmit)="save(f, sform)" novalidate>
-          <div class="modal-head"><h3>{{ f.id ? 'Editar patrocinador' : 'Nuevo patrocinador' }}</h3><button type="button" class="icon-btn" (click)="form.set(null)" aria-label="Cerrar">✕</button></div>
+          <div class="modal-head"><h3>{{ (f.id ? 'Editar patrocinador' : 'Nuevo patrocinador') | tr }}</h3><button type="button" class="icon-btn" (click)="form.set(null)" [attr.aria-label]="'Cerrar' | tr">✕</button></div>
           <mp-form-errors [form]="sform" />
-          <label class="field"><span>Nombre</span><input name="n" [(ngModel)]="f.name" #nRef="ngModel" required><mp-error [control]="nRef" /></label>
+          <label class="field"><span>{{ 'Nombre' | tr }}</span><input name="n" [(ngModel)]="f.name" #nRef="ngModel" required><mp-error [control]="nRef" /></label>
           <div class="field"><span>Logo</span><mp-image-upload [(url)]="logo" folder="sponsors" /></div>
-          <label class="field"><span>Web</span><input name="w" [(ngModel)]="f.website" #wRef="ngModel" mpUrl inputmode="url" placeholder="https://patrocinador.es"><mp-error [control]="wRef" /></label>
-          <div class="field"><span>Tipo</span>
+          <label class="field"><span>{{ 'Web' | tr }}</span><input name="w" [(ngModel)]="f.website" #wRef="ngModel" mpUrl inputmode="url" placeholder="https://patrocinador.es"><mp-error [control]="wRef" /></label>
+          <div class="field"><span>{{ 'Tipo' | tr }}</span>
             <div class="seg">
-              <button type="button" [class.on]="f.tier === 'PRINCIPAL'" (click)="f.tier = 'PRINCIPAL'">Principal</button>
-              <button type="button" [class.on]="f.tier === 'COLABORADOR'" (click)="f.tier = 'COLABORADOR'">Colaborador</button>
+              <button type="button" [class.on]="f.tier === 'PRINCIPAL'" (click)="f.tier = 'PRINCIPAL'">{{ 'Principal' | tr }}</button>
+              <button type="button" [class.on]="f.tier === 'COLABORADOR'" (click)="f.tier = 'COLABORADOR'">{{ 'Colaborador' | tr }}</button>
             </div>
           </div>
-          <div class="modal-foot"><button type="button" class="btn ghost" (click)="form.set(null)">Cancelar</button><button class="btn" type="submit">Guardar</button></div>
+          <div class="modal-foot"><button type="button" class="btn ghost" (click)="form.set(null)">{{ 'Cancelar' | tr }}</button><button class="btn" type="submit">{{ 'Guardar' | tr }}</button></div>
         </form>
       </div>
     }
@@ -85,7 +87,7 @@ export class SponsorsTabComponent {
   }
 
   async remove(s: Sponsor) {
-    if (!(await this.confirm.ask({ title: `¿Quitar a ${s.name}?`, message: 'Dejará de aparecer en la página pública y en los carteles.', ok: 'Quitar', danger: true }))) return;
+    if (!(await this.confirm.ask({ title: tr('¿Quitar a {n}?', { n: s.name }), message: tr('Dejará de aparecer en la página pública y en los carteles.'), ok: tr('Quitar'), danger: true }))) return;
     try { await this.api.deleteSponsor(s.id); this.changed.emit(); } catch (e) { this.toast.error(e); }
   }
 }

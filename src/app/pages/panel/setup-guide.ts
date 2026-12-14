@@ -1,14 +1,15 @@
 // Guía de configuración del torneo: pasos y pequeños cálculos (sin Angular, para poder probarlos).
 import { Day, Tournament, TournamentRequest } from '../../core/models';
+import { tr } from '../../core/i18n';
 
 export const STEPS = [
-  { key: 'match', title: 'Fechas y partidos' },
-  { key: 'days', title: 'Días y horario' },
-  { key: 'courts', title: 'Pistas' },
-  { key: 'categories', title: 'Categorías' },
-  { key: 'registration', title: 'Inscripción y precios' },
-  { key: 'sponsors', title: 'Patrocinadores' },
-  { key: 'summary', title: 'Resumen' },
+  { key: 'match', title: tr('Fechas y partidos') },
+  { key: 'days', title: tr('Días y horario') },
+  { key: 'courts', title: tr('Pistas') },
+  { key: 'categories', title: tr('Categorías') },
+  { key: 'registration', title: tr('Inscripción y precios') },
+  { key: 'sponsors', title: tr('Patrocinadores') },
+  { key: 'summary', title: tr('Resumen') },
 ] as const;
 export type StepKey = typeof STEPS[number]['key'];
 

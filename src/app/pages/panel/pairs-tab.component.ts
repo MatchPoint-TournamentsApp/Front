@@ -10,6 +10,8 @@ import { ConfirmService } from '../../core/confirm.service';
 import { FORM_KIT } from '../../shared/forms';
 import { PhoneInputComponent } from '../../shared/phone-input.component';
 import { UnavailabilityEditorComponent } from '../../shared/unavailability-editor.component';
+import { TrPipe } from '../../core/tr.pipe';
+import { tr } from '../../core/i18n';
 
 interface Form {
   id?: string;
@@ -23,10 +25,10 @@ interface Form {
 /** Parejas por categoría con sus restricciones horarias. */
 @Component({
   selector: 'mp-pairs-tab',
-  imports: [LoadingComponent, FormsModule, UnavailabilityEditorComponent, PhoneInputComponent, FORM_KIT],
+  imports: [TrPipe, LoadingComponent, FormsModule, UnavailabilityEditorComponent, PhoneInputComponent, FORM_KIT],
   template: `
     @if (!t().categories.length) {
-      <div class="panel empty"><h3>Primero crea una categoría</h3></div>
+      <div class="panel empty"><h3>{{ 'Primero crea una categoría' | tr }}</h3></div>
     } @else {
       <div class="row between" style="margin-bottom:14px">
         <div class="seg">
@@ -35,48 +37,48 @@ interface Form {
           }
         </div>
         <div class="row">
-          @if (pendingCount() && !t().started) { <button class="btn ghost" (click)="confirmAll()">Confirmar {{ pendingCount() === 1 ? 'la inscripción pendiente' : pendingCount() + ' pendientes' }}</button> }
-          <button class="btn" (click)="edit()" [disabled]="t().started">Añadir pareja</button>
+          @if (pendingCount() && !t().started) { <button class="btn ghost" (click)="confirmAll()">{{ pendingCount() === 1 ? ('Confirmar la inscripción pendiente' | tr) : ('Confirmar {n} pendientes' | tr: { n: pendingCount() }) }}</button> }
+          <button class="btn" (click)="edit()" [disabled]="t().started">{{ 'Añadir pareja' | tr }}</button>
         </div>
       </div>
       @if (t().started) {
-        <div class="notice" style="margin-bottom:14px">El torneo ya ha comenzado: no se pueden añadir, quitar ni retirar parejas. Sí puedes corregir sus datos.</div>
+        <div class="notice" style="margin-bottom:14px">{{ 'El torneo ya ha comenzado: no se pueden añadir, quitar ni retirar parejas. Sí puedes corregir sus datos.' | tr }}</div>
       } @else if (cat()?.drawGenerated) {
-        <div class="notice" style="margin-bottom:14px">Esta categoría ya tiene cuadro. Si añades, quitas o cambias parejas, tendrás que volver a generar los cuadros (botón de arriba).</div>
+        <div class="notice" style="margin-bottom:14px">{{ 'Esta categoría ya tiene cuadro. Si añades, quitas o cambias parejas, tendrás que volver a generar los cuadros (botón de arriba).' | tr }}</div>
       }
-      @if (loading()) { <mp-loading text="Cargando parejas…" /> }
+      @if (loading()) { <mp-loading [text]="'Cargando parejas…' | tr" /> }
       @else if (!pairs().length) {
-        <div class="panel empty"><h3>Sin parejas en {{ cat()?.name }}</h3><p>Añádelas tú o abre la inscripción pública en Ajustes.</p></div>
+        <div class="panel empty"><h3>{{ 'Sin parejas en {c}' | tr: { c: cat()?.name } }}</h3><p>{{ 'Añádelas tú o abre la inscripción pública en Ajustes.' | tr }}</p></div>
       } @else {
         <div class="panel table-wrap">
           <table class="table">
-            <thead><tr><th>#</th><th>Pareja</th><th>Contacto</th><th>No pueden jugar</th><th>Estado</th><th></th></tr></thead>
+            <thead><tr><th>#</th><th>{{ 'Pareja' | tr }}</th><th>{{ 'Contacto' | tr }}</th><th>{{ 'No pueden jugar' | tr }}</th><th>{{ 'Estado' | tr }}</th><th></th></tr></thead>
             <tbody>
               @for (p of pairs(); track p.id; let i = $index) {
                 <tr [class.pending]="p.status === 'PENDING'" [class.withdrawn]="p.status === 'WITHDRAWN'">
                   <td class="num muted">{{ i + 1 }}</td>
                   <td>
                     <b>{{ p.player1.fullName }}</b><br><b>{{ p.player2.fullName }}</b><br>
-                    @if (p.seed) { <span class="chip ball">Cabeza de serie {{ p.seed }}</span> }
-                    @if (p.groupLabel) { <span class="chip grey">{{ cat()?.format === 'LEAGUE' ? 'Grupo' : 'Cuadro' }} {{ p.groupLabel }}</span> }
+                    @if (p.seed) { <span class="chip ball">{{ 'Cabeza de serie {n}' | tr: { n: p.seed } }}</span> }
+                    @if (p.groupLabel) { <span class="chip grey">{{ (cat()?.format === 'LEAGUE' ? 'Grupo {g}' : 'Cuadro {g}') | tr: { g: p.groupLabel } }}</span> }
                   </td>
                   <td class="small">{{ p.player1.phone || '—' }}<br>{{ p.player2.phone || '—' }}</td>
                   <td class="small">
-                    @for (u of p.unavailabilities; track $index) { <div>{{ unavText(u) }}</div> } @empty { <span class="muted">Sin restricciones</span> }
+                    @for (u of p.unavailabilities; track $index) { <div>{{ unavText(u) }}</div> } @empty { <span class="muted">{{ 'Sin restricciones' | tr }}</span> }
                     @if (p.notes) { <div class="muted tiny">“{{ p.notes }}”</div> }
                   </td>
                   <td>
                     @switch (p.status) {
-                      @case ('CONFIRMED') { <span class="chip ok">Confirmada</span> }
-                      @case ('PENDING') { <span class="chip warn">Pendiente</span> }
-                      @case ('WITHDRAWN') { <span class="chip grey">Retirada</span> }
+                      @case ('CONFIRMED') { <span class="chip ok">{{ 'Confirmada' | tr }}</span> }
+                      @case ('PENDING') { <span class="chip warn">{{ 'Pendiente' | tr }}</span> }
+                      @case ('WITHDRAWN') { <span class="chip grey">{{ 'Retirada' | tr }}</span> }
                     }
-                    @if (p.source === 'PUBLIC') { <div class="tiny muted">Por enlace</div> }
+                    @if (p.source === 'PUBLIC') { <div class="tiny muted">{{ 'Por enlace' | tr }}</div> }
                   </td>
                   <td class="nowrap" style="text-align:right">
-                    @if (p.status === 'PENDING' && !t().started) { <button class="btn sm" (click)="setStatus(p, 'CONFIRMED')">Confirmar</button> }
-                    <button class="btn ghost sm" (click)="edit(p)">Editar</button>
-                    @if (!t().started) { <button class="btn danger sm" (click)="remove(p)">Eliminar</button> }
+                    @if (p.status === 'PENDING' && !t().started) { <button class="btn sm" (click)="setStatus(p, 'CONFIRMED')">{{ 'Confirmar' | tr }}</button> }
+                    <button class="btn ghost sm" (click)="edit(p)">{{ 'Editar' | tr }}</button>
+                    @if (!t().started) { <button class="btn danger sm" (click)="remove(p)">{{ 'Eliminar' | tr }}</button> }
                   </td>
                 </tr>
               }
@@ -90,15 +92,15 @@ interface Form {
       <!-- no se cierra al pulsar fuera (se perdería lo escrito): solo con la ✕ -->
       <div class="backdrop">
         <form class="modal stack" style="width:min(720px,100%)" #pform="ngForm" mpForm (ngSubmit)="save(f, pform)" novalidate>
-          <div class="modal-head"><h3>{{ f.id ? 'Editar pareja' : 'Nueva pareja' }} @if (f.id) { <span class="muted small">{{ cat()?.name }}</span> }</h3>
-            <button type="button" class="icon-btn" (click)="form.set(null)" aria-label="Cerrar">✕</button></div>
+          <div class="modal-head"><h3>{{ (f.id ? 'Editar pareja' : 'Nueva pareja') | tr }} @if (f.id) { <span class="muted small">{{ cat()?.name }}</span> }</h3>
+            <button type="button" class="icon-btn" (click)="form.set(null)" [attr.aria-label]="'Cerrar' | tr">✕</button></div>
           <mp-form-errors [form]="pform" />
           @if (!f.id) {
-            <label class="field"><span>Categoría</span>
+            <label class="field"><span>{{ 'Categoría' | tr }}</span>
               <select name="cat" [(ngModel)]="f.categoryId" #catRef="ngModel" required>
-                <option [ngValue]="undefined" disabled>Elige la categoría</option>
+                <option [ngValue]="undefined" disabled>{{ 'Elige la categoría' | tr }}</option>
                 @for (c of t().categories; track c.id) {
-                  <option [ngValue]="c.id">{{ c.name }} ({{ c.confirmedPairs }} {{ c.confirmedPairs === 1 ? 'pareja' : 'parejas' }}{{ c.maxPairs ? ' de ' + c.maxPairs : '' }})</option>
+                  <option [ngValue]="c.id">{{ c.name }} ({{ c.maxPairs ? ('{n} de {m} parejas' | tr: { n: c.confirmedPairs, m: c.maxPairs }) : c.confirmedPairs === 1 ? ('1 pareja' | tr) : ('{n} parejas' | tr: { n: c.confirmedPairs }) }})</option>
                 }
               </select>
               <mp-error [control]="catRef" /></label>
@@ -107,43 +109,43 @@ interface Form {
           <div class="grid-2">
             @for (p of [f.p1, f.p2]; track $index; let i = $index) {
               <fieldset class="stack">
-                <legend>Jugador {{ i + 1 }}</legend>
-                <label class="field"><span>Nombre y apellidos</span>
+                <legend>{{ 'Jugador {n}' | tr: { n: i + 1 } }}</legend>
+                <label class="field"><span>{{ 'Nombre y apellidos' | tr }}</span>
                   <input [name]="'n' + i" [(ngModel)]="p.fullName" #nRef="ngModel" list="mp-players" required autocomplete="off" (change)="fill(p)">
                   <mp-error [control]="nRef" /></label>
                 @if (similar(p); as s) {
                   <div class="notice warn small stack" style="gap:6px">
-                    <span>¿Es el mismo jugador que <b>{{ s.fullName }}</b>{{ s.phone ? ' (' + s.phone + ')' : '' }}, ya inscrito en el torneo?</span>
+                    <span>{{ '¿Es el mismo jugador que {n}, ya inscrito en el torneo?' | tr: { n: s.fullName + (s.phone ? ' (' + s.phone + ')' : '') } }}</span>
                     <div class="row">
-                      <button type="button" class="btn sm" (click)="useExisting(p, s)">Sí, es él</button>
-                      <button type="button" class="btn ghost sm" (click)="dismiss(p, s)">No, es otro</button>
+                      <button type="button" class="btn sm" (click)="useExisting(p, s)">{{ 'Sí, es el mismo' | tr }}</button>
+                      <button type="button" class="btn ghost sm" (click)="dismiss(p, s)">{{ 'No, es otro' | tr }}</button>
                     </div>
                   </div>
                 }
-                <div class="field"><span>Teléfono</span><mp-phone-input [name]="'t' + i" [(ngModel)]="p.phone" #tRef="ngModel" [label]="'Teléfono del jugador ' + (i + 1)" /><mp-error [control]="tRef" /></div>
+                <div class="field"><span>{{ 'Teléfono' | tr }}</span><mp-phone-input [name]="'t' + i" [(ngModel)]="p.phone" #tRef="ngModel" [label]="'Teléfono del jugador {n}' | tr: { n: i + 1 }" /><mp-error [control]="tRef" /></div>
                 <label class="field"><span>Email</span><input [name]="'e' + i" type="email" [(ngModel)]="p.email" #eRef="ngModel" mpEmail><mp-error [control]="eRef" /></label>
-                <label class="check"><input type="checkbox" [name]="'al' + i" [(ngModel)]="p.student"> Alumno del club <span class="tiny muted">(paga la tarifa de alumno)</span></label>
+                <label class="check"><input type="checkbox" [name]="'al' + i" [(ngModel)]="p.student"> {{ 'Alumno del club' | tr }} <span class="tiny muted">{{ '(paga la tarifa de alumno)' | tr }}</span></label>
                 @if (f.id && p.id) {
-                  <button type="button" class="link-danger" (click)="erase(p)">Borrar datos personales del jugador</button>
+                  <button type="button" class="link-danger" (click)="erase(p)">{{ 'Borrar datos personales del jugador' | tr }}</button>
                 }
               </fieldset>
             }
           </div>
-          <small class="muted">Si un jugador ya está en otra categoría del torneo, escribe el mismo nombre: así evitamos que le coincidan partidos.</small>
-          <div class="field"><span>¿Cuándo NO pueden jugar?</span>
+          <small class="muted">{{ 'Si un jugador ya está en otra categoría del torneo, escribe el mismo nombre: así evitamos que le coincidan partidos.' | tr }}</small>
+          <div class="field"><span>{{ '¿Cuándo NO pueden jugar?' | tr }}</span>
             <mp-unavailability-editor [days]="t().days" [duration]="formCat(f)?.matchDurationMinutes ?? t().matchDurationMinutes" [(items)]="unav" />
           </div>
           <div class="grid-3">
-            <label class="field"><span>Cabeza de serie</span><input name="seed" type="number" min="1" [(ngModel)]="f.seed" placeholder="—"></label>
-            <label class="field"><span>Estado</span>
+            <label class="field"><span>{{ 'Cabeza de serie' | tr }}</span><input name="seed" type="number" min="1" [(ngModel)]="f.seed" placeholder="—"></label>
+            <label class="field"><span>{{ 'Estado' | tr }}</span>
               <select name="st" [(ngModel)]="f.status" [disabled]="t().started">
-                <option value="CONFIRMED">Confirmada</option><option value="PENDING">Pendiente</option><option value="WITHDRAWN">Retirada</option>
+                <option value="CONFIRMED">{{ 'Confirmada' | tr }}</option><option value="PENDING">{{ 'Pendiente' | tr }}</option><option value="WITHDRAWN">{{ 'Retirada' | tr }}</option>
               </select>
             </label>
           </div>
-          <label class="field"><span>Notas</span><input name="notes" [(ngModel)]="f.notes"></label>
-          @if (formCat(f)?.drawGenerated) { <div class="notice warn">{{ t().started ? 'El torneo ya ha comenzado: los cambios de disponibilidad se aplican al reprogramar los horarios.' : 'Esta categoría ya tiene cuadro: después de guardar, vuelve a generar los cuadros para aplicar los cambios.' }}</div> }
-          <div class="modal-foot"><button type="button" class="btn ghost" (click)="form.set(null)">Cancelar</button><button class="btn" type="submit" [disabled]="busy()">Guardar pareja</button></div>
+          <label class="field"><span>{{ 'Notas' | tr }}</span><input name="notes" [(ngModel)]="f.notes"></label>
+          @if (formCat(f)?.drawGenerated) { <div class="notice warn">{{ (t().started ? 'El torneo ya ha comenzado: los cambios de disponibilidad se aplican al reprogramar los horarios.' : 'Esta categoría ya tiene cuadro: después de guardar, vuelve a generar los cuadros para aplicar los cambios.') | tr }}</div> }
+          <div class="modal-foot"><button type="button" class="btn ghost" (click)="form.set(null)">{{ 'Cancelar' | tr }}</button><button class="btn" type="submit" [disabled]="busy()">{{ 'Guardar pareja' | tr }}</button></div>
         </form>
       </div>
     }
@@ -201,10 +203,10 @@ export class PairsTabComponent implements OnChanges {
 
   unavText(u: Unavailability) {
     const d = dayName(u.playDate);
-    if (!u.fromTime && !u.toTime) return `${d}: todo el día`;
-    if (!u.fromTime) return `${d}: hasta las ${hhmm(u.toTime)}`;
-    if (!u.toTime) return `${d}: desde las ${hhmm(u.fromTime)}`;
-    return `${d}: de ${hhmm(u.fromTime)} a ${hhmm(u.toTime)}`;
+    if (!u.fromTime && !u.toTime) return tr('{d}: todo el día', { d });
+    if (!u.fromTime) return tr('{d}: hasta las {h}', { d, h: hhmm(u.toTime) });
+    if (!u.toTime) return tr('{d}: desde las {h}', { d, h: hhmm(u.fromTime) });
+    return tr('{d}: de {a} a {b}', { d, a: hhmm(u.fromTime), b: hhmm(u.toTime) });
   }
 
   edit(p?: PairView) {
@@ -246,7 +248,7 @@ export class PairsTabComponent implements OnChanges {
     try {
       if (f.id) await this.api.updatePair(f.id, body); else await this.api.addPair(f.categoryId!, body);
       const where = f.id ? null : this.t().categories.find(c => c.id === f.categoryId);
-      this.toast.ok(where ? `Pareja apuntada en ${where.name}` : 'Pareja guardada');
+      this.toast.ok(where ? tr('Pareja apuntada en {c}', { c: where.name }) : tr('Pareja guardada'));
       this.form.set(null);
       if (where) this.catId.set(where.id); // ver la pareja recién apuntada
       await this.load();
@@ -263,7 +265,7 @@ export class PairsTabComponent implements OnChanges {
   async confirmAll() {
     try {
       for (const p of this.pairs().filter(x => x.status === 'PENDING')) await this.api.setPairStatus(p.id, 'CONFIRMED');
-      this.toast.ok('Inscripciones confirmadas');
+      this.toast.ok(tr('Inscripciones confirmadas'));
     } catch (e) { this.toast.error(e); }
     await this.load();
     this.changed.emit();
@@ -271,13 +273,13 @@ export class PairsTabComponent implements OnChanges {
 
   /** Derecho de supresión (RGPD): sin teléfono ni email y con el nombre "Jugador eliminado"; el cuadro se mantiene. */
   async erase(p: Form['p1']) {
-    if (!p.id || !(await this.confirm.ask({ title: `¿Borrar los datos personales de ${p.fullName}?`,
-      message: 'Su nombre pasará a ser "Jugador eliminado" y se borrarán su teléfono y su email en todo el torneo. El cuadro y los resultados se mantienen. No se puede deshacer.',
-      ok: 'Borrar datos', danger: true }))) return;
+    if (!p.id || !(await this.confirm.ask({ title: tr('¿Borrar los datos personales de {n}?', { n: p.fullName }),
+      message: tr('Su nombre pasará a ser «Jugador eliminado» y se borrarán su teléfono y su email en todo el torneo. El cuadro y los resultados se mantienen. No se puede deshacer.'),
+      ok: tr('Borrar datos'), danger: true }))) return;
     try {
       const pl = await this.api.erasePlayer(p.id);
       p.fullName = pl.fullName; p.phone = undefined; p.email = undefined;
-      this.toast.ok('Datos personales borrados');
+      this.toast.ok(tr('Datos personales borrados'));
       this.form.set(null);
       await this.load();
       this.changed.emit();
@@ -286,8 +288,8 @@ export class PairsTabComponent implements OnChanges {
   }
 
   async remove(p: PairView) {
-    if (!(await this.confirm.ask({ title: '¿Eliminar la pareja?', message: `${p.player1.fullName} / ${p.player2.fullName}`,
-      ok: 'Eliminar', danger: true }))) return;
+    if (!(await this.confirm.ask({ title: tr('¿Eliminar la pareja?'), message: `${p.player1.fullName} / ${p.player2.fullName}`,
+      ok: tr('Eliminar'), danger: true }))) return;
     try { await this.api.deletePair(p.id); await this.load(); this.changed.emit(); } catch (e) { this.toast.error(e); }
   }
 }

@@ -8,6 +8,7 @@ import { LogoComponent } from '../../shared/logo.component';
 import { TvMatch, TvSlide, buildSlides } from './tv-slides';
 import { CategoryBoardComponent } from '../../shared/category-board.component';
 import { locale } from '../../core/i18n';
+import { TrPipe } from '../../core/tr.pipe';
 
 /** Cada cuánto se vuelven a pedir los datos (partidos en juego, resultados). */
 const REFRESH_MS = 30_000;
@@ -21,9 +22,9 @@ const CONTROLS_MS = 3_000;
  */
 @Component({
   selector: 'mp-tv-mode',
-  imports: [AssetPipe, LogoComponent, NgTemplateOutlet, CategoryBoardComponent],
+  imports: [TrPipe, AssetPipe, LogoComponent, NgTemplateOutlet, CategoryBoardComponent],
   template: `
-    <div class="tv" [class.idle]="!controls()" (mousemove)="poke()" (click)="poke()" (keydown)="key($event)" tabindex="0" role="dialog" aria-label="Modo TV">
+    <div class="tv" [class.idle]="!controls()" (mousemove)="poke()" (click)="poke()" (keydown)="key($event)" tabindex="0" role="dialog" [attr.aria-label]="'Modo TV' | tr">
       <header>
         <div class="who">
           @if (board().club.logoUrl) { <img class="club-logo" [src]="board().club.logoUrl! | asset" [alt]="board().club.name"> }
@@ -35,7 +36,7 @@ const CONTROLS_MS = 3_000;
       <main>
         @switch (slide().kind) {
           @case ('live') {
-            <h2><span class="live"></span> En juego ahora</h2>
+            <h2><span class="live"></span> {{ 'En juego ahora' | tr }}</h2>
             <div class="grid">
               @for (m of liveSlide(); track m.id) { <ng-container *ngTemplateOutlet="match; context: { $implicit: m, showCat: true }" /> }
             </div>
@@ -43,7 +44,7 @@ const CONTROLS_MS = 3_000;
           @case ('category') {
             @if (cat(); as c) {
               <h2><span class="dot" [style.background]="c.color"></span>{{ c.name }}
-                @if (c.live) { <span class="live-n"><span class="live"></span> {{ c.live }} en juego</span> }</h2>
+                @if (c.live) { <span class="live-n"><span class="live"></span> {{ '{n} en juego' | tr: { n: c.live } }}</span> }</h2>
               <!-- El cuadro entero, ajustado al espacio que queda (más pequeño o más grande según la categoría) -->
               <div class="fitbox" #fitbox>
                 @if (catBoard(); as cb) {
@@ -54,7 +55,7 @@ const CONTROLS_MS = 3_000;
           }
           @case ('sponsors') {
             <div class="sp-slide">
-              <span class="eyebrow">Gracias a</span>
+              <span class="eyebrow">{{ 'Gracias a' | tr }}</span>
               <div class="sp-main">
                 @for (s of principal(); track s.id) { <div class="sp big">@if (s.logoUrl) { <img [src]="s.logoUrl | asset" [alt]="s.name"> } @else { <span>{{ s.name }}</span> }</div> }
               </div>
@@ -63,7 +64,7 @@ const CONTROLS_MS = 3_000;
               </div>
             </div>
           }
-          @default { <div class="empty"><h2>{{ board().tournament.name }}</h2><p>Los partidos aparecerán aquí en cuanto haya horario.</p></div> }
+          @default { <div class="empty"><h2>{{ board().tournament.name }}</h2><p>{{ 'Los partidos aparecerán aquí en cuanto haya horario.' | tr }}</p></div> }
         }
       </main>
 
@@ -79,14 +80,14 @@ const CONTROLS_MS = 3_000;
       @if (playing()) { @for (k of [tick()]; track k) { <div class="progress"><div [style.animation-duration.s]="seconds()"></div></div> } }
 
       <div class="controls" (click)="$event.stopPropagation()">
-        <button (click)="prev()" aria-label="Anterior">⏮</button>
-        <button (click)="toggle()" [attr.aria-label]="playing() ? 'Pausa' : 'Seguir'">{{ playing() ? '⏸' : '▶' }}</button>
-        <button (click)="next()" aria-label="Siguiente">⏭</button>
-        <select (change)="setSeconds(+$any($event.target).value)" aria-label="Segundos por diapositiva">
+        <button (click)="prev()" [attr.aria-label]="'Anterior' | tr">⏮</button>
+        <button (click)="toggle()" [attr.aria-label]="(playing() ? 'Pausa' : 'Seguir') | tr">{{ playing() ? '⏸' : '▶' }}</button>
+        <button (click)="next()" [attr.aria-label]="'Siguiente' | tr">⏭</button>
+        <select (change)="setSeconds(+$any($event.target).value)" [attr.aria-label]="'Segundos por diapositiva' | tr">
           @for (s of [10, 15, 20, 30]; track s) { <option [value]="s" [selected]="s === seconds()">{{ s }} s</option> }
         </select>
         <span class="pos">{{ index() + 1 }} / {{ slides().length }}</span>
-        <button class="close" (click)="exit()" aria-label="Salir del modo TV">✕ Salir</button>
+        <button class="close" (click)="exit()" [attr.aria-label]="'Salir del modo TV' | tr">✕ {{ 'Salir' | tr }}</button>
       </div>
     </div>
 

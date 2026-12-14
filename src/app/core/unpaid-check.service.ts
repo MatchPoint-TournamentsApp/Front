@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { ApiService } from './api.service';
 import { ConfirmService } from './confirm.service';
+import { tr } from './i18n';
 
 /**
  * Antes de empezar un partido: si algún jugador de las dos parejas no tiene marcada la inscripción
@@ -24,16 +25,16 @@ export class UnpaidCheckService {
     if (!unpaid.length) return true;
     const names = joinNames(unpaid);
     return this.confirm.ask({
-      title: 'Inscripción sin pagar',
+      title: tr('Inscripción sin pagar'),
       message: unpaid.length === 1
-        ? `${names} no abonó la inscripción del torneo. ¿Quieres empezar el partido igualmente?`
-        : `${names} no abonaron la inscripción del torneo. ¿Quieres empezar el partido igualmente?`,
-      ok: 'Continuar',
+        ? tr('{n} no abonó la inscripción del torneo. ¿Quieres empezar el partido igualmente?', { n: names })
+        : tr('{n} no abonaron la inscripción del torneo. ¿Quieres empezar el partido igualmente?', { n: names }),
+      ok: tr('Continuar'),
     });
   }
 }
 
 /** "Ana", "Ana y Eva", "Ana, Eva y Luz". */
 export function joinNames(names: string[]) {
-  return names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} y ${names[names.length - 1]}`;
+  return names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} ${tr('y')} ${names[names.length - 1]}`;
 }

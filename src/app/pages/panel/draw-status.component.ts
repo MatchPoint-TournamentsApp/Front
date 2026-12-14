@@ -5,9 +5,11 @@ import { dayName, shortDate } from '../../core/format';
 import { ToastService } from '../../core/toast.service';
 import { ConfirmService } from '../../core/confirm.service';
 import { LoadingOverlayComponent } from '../../shared/loading-overlay.component';
+import { TrPipe } from '../../core/tr.pipe';
+import { tr } from '../../core/i18n';
 
 /** Texto provisional: más adelante incluirá las instrucciones del pago. */
-const REQUESTED = 'Se ha enviado la solicitud a nuestro equipo para la aceptación del torneo.';
+const REQUESTED = tr('Se ha enviado la solicitud a nuestro equipo para la aceptación del torneo.');
 
 type State = 'empty' | 'request' | 'requested' | 'pending' | 'outdated' | 'ready' | 'locked';
 
@@ -18,7 +20,7 @@ type State = 'empty' | 'request' | 'requested' | 'pending' | 'outdated' | 'ready
  */
 @Component({
   selector: 'mp-draw-status',
-  imports: [LoadingOverlayComponent],
+  imports: [TrPipe, LoadingOverlayComponent],
   template: `
     <!-- Con el torneo en juego no se muestra nada (la cabecera ya dice "En juego"), salvo si hay horarios por reprogramar -->
     @if (state() !== 'locked' || t().drawsOutdated) {
@@ -27,19 +29,19 @@ type State = 'empty' | 'request' | 'requested' | 'pending' | 'outdated' | 'ready
       <div class="text">
         <b>{{ title() }}</b>
         <span>{{ detail() }}</span>
-        @if (capacityProblem(); as msg) { <span class="cap-err">{{ msg }} Revisa Ajustes → Días y horario de juego.</span> }
+        @if (capacityProblem(); as msg) { <span class="cap-err">{{ msg }} {{ 'Revisa Ajustes → Días y horario de juego.' | tr }}</span> }
       </div>
       <div class="actions">
         @switch (state()) {
-          @case ('request') { <button class="btn ball" (click)="requestGeneration()">Generar cuadros</button> }
-          @case ('pending') { <button class="btn ball" (click)="regenerate()">Generar cuadros</button> }
+          @case ('request') { <button class="btn ball" (click)="requestGeneration()">{{ 'Generar cuadros' | tr }}</button> }
+          @case ('pending') { <button class="btn ball" (click)="regenerate()">{{ 'Generar cuadros' | tr }}</button> }
           @case ('outdated') {
-            @if (onlyTiming()) { <button class="btn ghost" (click)="reschedule()">Solo reprogramar horarios</button> }
-            <button class="btn ball" (click)="regenerate()">Regenerar cuadros</button>
+            @if (onlyTiming()) { <button class="btn ghost" (click)="reschedule()">{{ 'Solo reprogramar horarios' | tr }}</button> }
+            <button class="btn ball" (click)="regenerate()">{{ 'Regenerar cuadros' | tr }}</button>
           }
-          @case ('ready') { <button class="btn ghost" (click)="regenerate()">Volver a generar</button> }
+          @case ('ready') { <button class="btn ghost" (click)="regenerate()">{{ 'Volver a generar' | tr }}</button> }
           @case ('locked') {
-            @if (t().drawsOutdated) { <button class="btn ghost" (click)="reschedule()">Reprogramar horarios</button> }
+            @if (t().drawsOutdated) { <button class="btn ghost" (click)="reschedule()">{{ 'Reprogramar horarios' | tr }}</button> }
           }
         }
       </div>
@@ -47,10 +49,10 @@ type State = 'empty' | 'request' | 'requested' | 'pending' | 'outdated' | 'ready
     }
     @if (summary(); as s) {
       <div class="notice summary" [class.warn]="s.unscheduled > 0 || s.warnings > 0">
-        <b>{{ s.matches }} partidos, {{ s.scheduled }} con día y hora.</b>
+        <b>{{ '{n} partidos, {k} con día y hora.' | tr: { n: s.matches, k: s.scheduled } }}</b>
         @for (m of s.messages; track $index) { <div>{{ m }}</div> }
-        @if (s.warnings > 0) { <button class="btn ghost sm" style="margin-top:8px" (click)="showConflicts.emit()">Ver parejas con problemas</button> }
-        <button class="icon-btn close" (click)="summary.set(null)" aria-label="Cerrar resumen">✕</button>
+        @if (s.warnings > 0) { <button class="btn ghost sm" style="margin-top:8px" (click)="showConflicts.emit()">{{ 'Ver parejas con problemas' | tr }}</button> }
+        <button class="icon-btn close" (click)="summary.set(null)" [attr.aria-label]="'Cerrar resumen' | tr">✕</button>
       </div>
     }
     @if (busy(); as b) { <mp-loading-overlay [title]="b" /> }
@@ -132,33 +134,33 @@ export class DrawStatusComponent {
   icon = computed(() => ({ empty: '·', request: '▶', requested: '✉', pending: '▶', outdated: '↻', ready: '✓', locked: '●' })[this.state()]);
 
   title = computed(() => ({
-    empty: 'Todavía no se pueden generar los cuadros',
-    request: 'Cuadros sin generar',
-    requested: 'Solicitud enviada',
-    pending: 'Cuadros sin generar',
-    outdated: 'Has hecho cambios desde la última generación',
-    ready: 'Cuadros generados y al día',
-    locked: 'Hay cambios de horario',
+    empty: tr('Todavía no se pueden generar los cuadros'),
+    request: tr('Cuadros sin generar'),
+    requested: tr('Solicitud enviada'),
+    pending: tr('Cuadros sin generar'),
+    outdated: tr('Has hecho cambios desde la última generación'),
+    ready: tr('Cuadros generados y al día'),
+    locked: tr('Hay cambios de horario'),
   })[this.state()]);
 
   detail = computed(() => {
     const starts = this.startsText();
     switch (this.state()) {
-      case 'empty': return 'Crea las categorías y añade al menos 2 parejas confirmadas en alguna.';
+      case 'empty': return tr('Crea las categorías y añade al menos 2 parejas confirmadas en alguna.');
       case 'requested': return REQUESTED;
       case 'request':
       case 'pending': {
         const n = this.playable().reduce((a, c) => a + c.confirmedPairs, 0);
-        return `${n} parejas en ${this.playable().length} categorías. Se colocan según su disponibilidad.`;
+        return tr('{n} parejas en {k} categorías. Se colocan según su disponibilidad.', { n, k: this.playable().length });
       }
       case 'outdated': {
         const cats = this.pendingCats().map(c => c.name);
-        const what = cats.length ? `Pendientes de generar: ${cats.join(', ')}.` : 'Han cambiado horarios, pistas o disponibilidad.';
-        return `${what} Puedes regenerar ${starts ? 'hasta el ' + starts : 'hasta que empiece el torneo'}.`;
+        const what = cats.length ? tr('Pendientes de generar: {x}.', { x: cats.join(', ') }) : tr('Han cambiado horarios, pistas o disponibilidad.');
+        return `${what} ${starts ? tr('Puedes regenerar hasta el {d}.', { d: starts }) : tr('Puedes regenerar hasta que empiece el torneo.')}`;
       }
-      case 'ready': return `Puedes editar y volver a generar ${starts ? 'hasta el ' + starts : 'hasta que empiece el torneo'}.`;
+      case 'ready': return starts ? tr('Puedes editar y volver a generar hasta el {d}.', { d: starts }) : tr('Puedes editar y volver a generar hasta que empiece el torneo.');
       case 'locked': return this.t().drawsOutdated
-        ? 'Puedes reprogramar el día y la hora de los partidos pendientes.'
+        ? tr('Puedes reprogramar el día y la hora de los partidos pendientes.')
         : '';
     }
   });
@@ -167,35 +169,35 @@ export class DrawStatusComponent {
     const s = this.t().startsAt;
     if (!s) return '';
     const [d, time] = s.split('T');
-    return `${dayName(d).toLowerCase()} ${shortDate(d)} a las ${time.slice(0, 5)}`;
+    return tr('{d} a las {h}', { d: `${dayName(d).toLowerCase()} ${shortDate(d)}`, h: time.slice(0, 5) });
   }
 
   /** Si hay cambios sin guardar en Ajustes, avisa antes de generar o reprogramar con los datos anteriores. */
   private async unsavedOk(action: string) {
     if (!this.unsaved().length) return true;
     return this.confirm.ask({
-      title: 'Tienes cambios sin guardar en Ajustes',
-      message: `En ${this.unsaved().join(', ')}. Si continúas, se usarán los datos guardados, no los que acabas de escribir. `
-        + 'Pulsa Cancelar y guárdalos con su botón «Guardar».',
-      ok: `${action} sin guardar`, danger: true,
+      title: tr('Tienes cambios sin guardar en Ajustes'),
+      message: tr('En {x}. Si continúas, se usarán los datos guardados, no los que acabas de escribir. Pulsa Cancelar y guárdalos con su botón «Guardar».', { x: this.unsaved().join(', ') }),
+      ok: action, danger: true,
     });
   }
 
   async regenerate() {
     const t = this.t();
     // Si ya se sabe que no caben los partidos, se dice directamente (el servidor tampoco dejaría generar)
-    if (this.capacityProblem()) { this.toast.error(this.capacityProblem() + ' Revisa Ajustes → Días y horario de juego.'); return; }
-    if (!(await this.unsavedOk(this.generatedCats().length ? 'Regenerar' : 'Generar'))) return;
+    if (this.capacityProblem()) { this.toast.error(this.capacityProblem() + ' ' + tr('Revisa Ajustes → Días y horario de juego.')); return; }
+    if (!(await this.unsavedOk(this.generatedCats().length ? tr('Regenerar sin guardar') : tr('Generar sin guardar')))) return;
     const pendingInscriptions = t.categories.filter(c => c.pendingPairs > 0).map(c => c.name);
-    if (this.generatedCats().length && !(await this.confirm.ask({ title: '¿Volver a generar los cuadros?',
-      message: 'Se volverán a colocar todas las parejas y a calcular todos los horarios desde cero.'
-        + (this.notes() ? ` Se perderán los comentarios de ${this.notes()} ${this.notes() === 1 ? 'partido' : 'partidos'}.` : '')
-        + (this.formats() ? ` ${this.formats() === 1 ? 'El partido con formato propio vuelve' : `Los ${this.formats()} partidos con formato propio vuelven`} al formato del torneo.` : ''),
-      ok: 'Volver a generar' }))) return;
-    if (pendingInscriptions.length && !(await this.confirm.ask({ title: 'Hay inscripciones sin confirmar',
-      message: `En ${pendingInscriptions.join(', ')}. Las parejas pendientes no entrarán en los cuadros.`, ok: 'Generar igualmente' }))) return;
-    await this.run(this.generatedCats().length ? 'Regenerando cuadros y horarios…' : 'Generando cuadros y horarios…',
-      () => this.api.regenerate(t.id), 'Cuadros generados', true);
+    const n = this.notes(), f = this.formats();
+    if (this.generatedCats().length && !(await this.confirm.ask({ title: tr('¿Volver a generar los cuadros?'),
+      message: tr('Se volverán a colocar todas las parejas y a calcular todos los horarios desde cero.')
+        + (n ? ' ' + (n === 1 ? tr('Se perderá el comentario de 1 partido.') : tr('Se perderán los comentarios de {n} partidos.', { n })) : '')
+        + (f ? ' ' + (f === 1 ? tr('El partido con formato propio vuelve al formato del torneo.') : tr('Los {n} partidos con formato propio vuelven al formato del torneo.', { n: f })) : ''),
+      ok: tr('Volver a generar') }))) return;
+    if (pendingInscriptions.length && !(await this.confirm.ask({ title: tr('Hay inscripciones sin confirmar'),
+      message: tr('En {x}. Las parejas pendientes no entrarán en los cuadros.', { x: pendingInscriptions.join(', ') }), ok: tr('Generar igualmente') }))) return;
+    await this.run(this.generatedCats().length ? tr('Regenerando cuadros y horarios…') : tr('Generando cuadros y horarios…'),
+      () => this.api.regenerate(t.id), tr('Cuadros generados'), true);
   }
 
   /** El torneo aún no está activado: generar envía la solicitud a MatchZone. */
@@ -208,8 +210,8 @@ export class DrawStatusComponent {
   }
 
   async reschedule() {
-    if (!(await this.unsavedOk('Reprogramar'))) return;
-    await this.run('Recalculando pistas y horarios…', () => this.api.reschedule(this.t().id), 'Horarios recalculados', false);
+    if (!(await this.unsavedOk(tr('Reprogramar sin guardar')))) return;
+    await this.run(tr('Recalculando pistas y horarios…'), () => this.api.reschedule(this.t().id), tr('Horarios recalculados'), false);
   }
 
   private async run(label: string, call: () => Promise<DrawSummary>, ok: string, wasGenerate: boolean) {

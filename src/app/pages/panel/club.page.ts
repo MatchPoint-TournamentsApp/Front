@@ -8,10 +8,12 @@ import { range, shortDate } from '../../core/format';
 import { ToastService } from '../../core/toast.service';
 import { TournamentCardComponent } from '../tournament-card.component';
 import { AssetPipe } from '../../core/asset-url';
+import { TrPipe } from '../../core/tr.pipe';
+import { tr } from '../../core/i18n';
 
 @Component({
   selector: 'mp-club',
-  imports: [AssetPipe, LoadingComponent, RouterLink, TournamentCardComponent],
+  imports: [TrPipe, AssetPipe, LoadingComponent, RouterLink, TournamentCardComponent],
   template: `
     <div class="page">
       @if (club(); as c) {
@@ -19,39 +21,38 @@ import { AssetPipe } from '../../core/asset-url';
           <div class="logo">@if (c.logoUrl) { <img [src]="c.logoUrl | asset" alt=""> } @else { <span>{{ c.name.charAt(0) }}</span> }</div>
           <div class="info">
             <h1>{{ c.name }}</h1>
-            <div class="muted">{{ c.address }}@if (c.city) { , {{ c.city }} } <span class="chip grey">{{ c.courts.length }} pistas</span></div>
+            <div class="muted">{{ c.address }}@if (c.city) { , {{ c.city }} } <span class="chip grey">{{ '{n} pistas' | tr: { n: c.courts.length } }}</span></div>
           </div>
           <div class="row">
-            <a class="btn ghost" [routerLink]="['/panel/club', c.id, 'editar']">Datos, horario y pistas</a>
-            <a class="btn ball" [routerLink]="['/panel/club', c.id, 'torneo', 'nuevo']">Nuevo torneo</a>
+            <a class="btn ghost" [routerLink]="['/panel/club', c.id, 'editar']">{{ 'Datos, horario y pistas' | tr }}</a>
+            <a class="btn ball" [routerLink]="['/panel/club', c.id, 'torneo', 'nuevo']">{{ 'Nuevo torneo' | tr }}</a>
           </div>
         </div>
         @if (c.verificationStatus === 'PENDING') {
-          <div class="notice verify"><b>Club pendiente de verificación.</b> Estamos comprobando los datos de la entidad (normalmente en 24–48 h).
-            Mientras tanto puedes crear y preparar tus torneos; cuando lo verifiquemos podrás publicarlos, abrir inscripciones y generar los cuadros.</div>
+          <div class="notice verify"><b>{{ 'Club pendiente de verificación.' | tr }}</b> {{ 'Estamos comprobando los datos de la entidad (normalmente en 24–48 h). Mientras tanto puedes crear y preparar tus torneos; cuando lo verifiquemos podrás publicarlos, abrir inscripciones y generar los cuadros.' | tr }}</div>
         } @else if (c.verificationStatus === 'REJECTED') {
-          <div class="notice warn verify"><b>No hemos podido verificar el club.</b> {{ c.rejectionReason }}
-            <a [routerLink]="['/panel/club', c.id, 'editar']">Corrige los datos de la entidad</a> y lo revisaremos de nuevo.</div>
+          <div class="notice warn verify"><b>{{ 'No hemos podido verificar el club.' | tr }}</b> {{ c.rejectionReason }}
+            <a [routerLink]="['/panel/club', c.id, 'editar']">{{ 'Corrige los datos de la entidad' | tr }}</a> {{ 'y lo revisaremos de nuevo.' | tr }}</div>
         }
-        <div class="section"><span class="eyebrow">Torneos del club</span></div>
+        <div class="section"><span class="eyebrow">{{ 'Torneos del club' | tr }}</span></div>
         @for (r of copies(); track r.id) {
           <div class="copy-row" [class.rejected]="r.status === 'REJECTED'">
             <div>
-              <b>{{ r.name }}</b><span class="tiny muted"> · copia de «{{ r.sourceName }}» · desde el {{ day(r.startDate) }}</span>
+              <b>{{ r.name }}</b><span class="tiny muted"> · {{ 'copia de «{s}» · desde el {d}' | tr: { s: r.sourceName, d: day(r.startDate) } }}</span>
               @if (r.status === 'PENDING') {
-                <div class="small">Copia solicitada · <b>pendiente de aprobación</b>. Te avisaremos por email cuando esté lista.</div>
+                <div class="small">{{ 'Copia solicitada' | tr }} · <b>{{ 'pendiente de aprobación' | tr }}</b>. {{ 'Te avisaremos por email cuando esté lista.' | tr }}</div>
               } @else {
-                <div class="small"><b>No aprobada.</b> {{ r.reason }}</div>
+                <div class="small"><b>{{ 'No aprobada.' | tr }}</b> {{ r.reason }}</div>
               }
             </div>
-            @if (r.status === 'PENDING') { <button class="btn ghost sm" (click)="cancelCopy(r)" [disabled]="busy()">Anular</button> }
+            @if (r.status === 'PENDING') { <button class="btn ghost sm" (click)="cancelCopy(r)" [disabled]="busy()">{{ 'Anular' | tr }}</button> }
           </div>
         }
         @if (!tournaments().length) {
           <div class="panel empty">
-            <h3>Todavía no hay torneos</h3>
-            <p>Crea el primero: fechas, categorías y en unos minutos tendrás el enlace para que se apunten las parejas.</p>
-            <a class="btn" [routerLink]="['/panel/club', c.id, 'torneo', 'nuevo']">Crear torneo</a>
+            <h3>{{ 'Todavía no hay torneos' | tr }}</h3>
+            <p>{{ 'Crea el primero: fechas, categorías y en unos minutos tendrás el enlace para que se apunten las parejas.' | tr }}</p>
+            <a class="btn" [routerLink]="['/panel/club', c.id, 'torneo', 'nuevo']">{{ 'Crear torneo' | tr }}</a>
           </div>
         } @else {
           <div class="cards">
@@ -60,17 +61,17 @@ import { AssetPipe } from '../../core/asset-url';
         }
         @if (trash().length) {
           <details class="trash">
-            <summary><span class="eyebrow">Papelera</span> <span class="chip grey">{{ trash().length }}</span></summary>
-            <p class="small muted">Los torneos eliminados se pueden recuperar durante 30 días. Después se borran del todo.</p>
+            <summary><span class="eyebrow">{{ 'Papelera' | tr }}</span> <span class="chip grey">{{ trash().length }}</span></summary>
+            <p class="small muted">{{ 'Los torneos eliminados se pueden recuperar durante 30 días. Después se borran del todo.' | tr }}</p>
             @for (t of trash(); track t.id) {
               <div class="trash-row">
-                <div><b>{{ t.name }}</b><div class="tiny muted">{{ dates(t) }} · se borra el {{ day(t.purgeAt) }}</div></div>
-                <button class="btn ghost sm" (click)="restore(t)" [disabled]="busy()">Recuperar</button>
+                <div><b>{{ t.name }}</b><div class="tiny muted">{{ dates(t) }} · {{ 'se borra el {d}' | tr: { d: day(t.purgeAt) } }}</div></div>
+                <button class="btn ghost sm" (click)="restore(t)" [disabled]="busy()">{{ 'Recuperar' | tr }}</button>
               </div>
             }
           </details>
         }
-      } @else { <mp-loading text="Cargando el club…" /> }
+      } @else { <mp-loading [text]="'Cargando el club…' | tr" /> }
     </div>
   `,
   styles: [`
@@ -120,10 +121,10 @@ export class ClubPage implements OnInit {
   }
 
   async cancelCopy(r: CopyRequestView) {
-    if (!(await this.confirm.ask({ title: `¿Anular la copia «${r.name}»?`, message: 'Se borrará la solicitud. Podrás pedirla otra vez cuando quieras.',
-      ok: 'Anular', danger: true }))) return;
+    if (!(await this.confirm.ask({ title: tr('¿Anular la copia «{n}»?', { n: r.name }), message: tr('Se borrará la solicitud. Podrás pedirla otra vez cuando quieras.'),
+      ok: tr('Anular'), danger: true }))) return;
     this.busy.set(true);
-    try { await this.api.cancelTournamentCopy(r.id); this.toast.ok('Solicitud anulada'); await this.load(); }
+    try { await this.api.cancelTournamentCopy(r.id); this.toast.ok(tr('Solicitud anulada')); await this.load(); }
     catch (e) { this.toast.error(e); }
     finally { this.busy.set(false); }
   }
@@ -133,7 +134,7 @@ export class ClubPage implements OnInit {
 
   async restore(t: TrashedTournament) {
     this.busy.set(true);
-    try { await this.api.restoreTournament(t.id); this.toast.ok(`"${t.name}" recuperado`); await this.load(); }
+    try { await this.api.restoreTournament(t.id); this.toast.ok(tr('«{n}» recuperado', { n: t.name })); await this.load(); }
     catch (e) { this.toast.error(e); }
     finally { this.busy.set(false); }
   }

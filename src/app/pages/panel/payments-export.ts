@@ -1,6 +1,6 @@
 import { CategoryPayments, PlayerAccount } from '../../core/models';
 import { csvText } from '../../shared/files';
-import { locale } from '../../core/i18n';
+import { locale, tr } from '../../core/i18n';
 
 const when = new Intl.DateTimeFormat(locale(), {
   day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid',
@@ -26,25 +26,25 @@ export function paymentsCsv(data: CategoryPayments[]): string {
       const partner = (byPair.get(p.pairId) ?? []).find(n => n !== p.fullName) ?? '';
       rows.push([
         c.categoryName, p.fullName, partner, p.phone ?? '',
-        p.order ? (p.order === 1 ? '1.ª' : `${p.order}.ª`) : '', p.student ? 'Sí' : 'No', euros(p.price),
-        p.paidAt ? 'Pagado' : 'Sin pagar',
+        p.order ? tr('{n}.ª', { n: p.order }) : '', p.student ? tr('Sí') : tr('No'), euros(p.price),
+        p.paidAt ? tr('Pagado') : tr('Sin pagar'),
         p.paidAt ? when.format(new Date(p.paidAt)).replace(',', '') : '',
-        p.pairStatus === 'PENDING' ? 'Pendiente de confirmar' : 'Confirmada',
+        p.pairStatus === 'PENDING' ? tr('Pendiente de confirmar') : tr('Confirmada'),
       ]);
     }
   }
-  return csvText(['Categoría', 'Jugador', 'Compañero/a', 'Teléfono', 'Inscripción', 'Alumno', 'Importe (€)', 'Estado del pago',
-    'Fecha del pago', 'Pareja'], rows);
+  return csvText([tr('Categoría'), tr('Jugador'), tr('Compañero/a'), tr('Teléfono'), tr('Inscripción'), tr('Alumno'), tr('Importe (€)'), tr('Estado del pago'),
+    tr('Fecha del pago'), tr('Pareja')], rows);
 }
 
 /** Resumen por jugador: categorías, total, pagado y pendiente. */
 export function accountsCsv(players: PlayerAccount[]): string {
   const rows = players.map(p => [
-    p.fullName, p.phone ?? '', p.student ? 'Sí' : 'No',
+    p.fullName, p.phone ?? '', p.student ? tr('Sí') : tr('No'),
     p.inscriptions.map(i => i.categoryName).join(', '), p.inscriptions.length,
     euros(p.total), euros(p.paid), euros(p.pending),
   ]);
-  return csvText(['Jugador', 'Teléfono', 'Alumno', 'Categorías', 'Inscripciones', 'Total (€)', 'Pagado (€)', 'Pendiente (€)'], rows);
+  return csvText([tr('Jugador'), tr('Teléfono'), tr('Alumno'), tr('Categorías'), tr('Inscripciones'), tr('Total (€)'), tr('Pagado (€)'), tr('Pendiente (€)')], rows);
 }
 
 /** «pagos-open-de-otono-2026-16-11-2026.csv». */

@@ -5,6 +5,8 @@ import { AssetPipe } from '../../core/asset-url';
 import { ToastService } from '../../core/toast.service';
 import { LogoComponent } from '../../shared/logo.component';
 import { exportToPdf, exportToPng } from '../../shared/pdf';
+import { TrPipe } from '../../core/tr.pipe';
+import { tr } from '../../core/i18n';
 
 /** Dirección que abre el QR: la página pública del torneo, marcada para contar en Estadísticas «Desde el código QR». */
 export function qrUrl(origin: string, slug: string) { return `${origin}/t/${slug}?qr=1`; }
@@ -16,16 +18,16 @@ export function qrUrl(origin: string, slug: string) { return `${origin}/t/${slug
  */
 @Component({
   selector: 'mp-qr-dialog',
-  imports: [LogoComponent, AssetPipe],
+  imports: [TrPipe, LogoComponent, AssetPipe],
   template: `
     <div class="backdrop" (click)="closed.emit()">
       <div class="modal qr" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="qr-title">
         <div class="modal-head">
           <div>
-            <h3 id="qr-title">Código QR del torneo</h3>
-            <p class="small muted" style="margin:4px 0 0">Imprímelo y ponlo en el club: al escanearlo se abren los cuadros, horarios y resultados.</p>
+            <h3 id="qr-title">{{ 'Código QR del torneo' | tr }}</h3>
+            <p class="small muted" style="margin:4px 0 0">{{ 'Imprímelo y ponlo en el club: al escanearlo se abren los cuadros, horarios y resultados.' | tr }}</p>
           </div>
-          <button class="icon-btn" (click)="closed.emit()" aria-label="Cerrar">✕</button>
+          <button class="icon-btn" (click)="closed.emit()" [attr.aria-label]="'Cerrar' | tr">✕</button>
         </div>
 
         @if (problem(); as p) { <div class="notice warn">{{ p }}</div> }
@@ -39,18 +41,18 @@ export function qrUrl(origin: string, slug: string) { return `${origin}/t/${slug
             <h1>{{ t().name }}</h1>
             <p class="dates">{{ dates() }}</p>
             <div class="code">
-              @if (dataUrl()) { <img [src]="dataUrl()" alt="Código QR de la página del torneo"> } @else { <div class="ph">Generando…</div> }
+              @if (dataUrl()) { <img [src]="dataUrl()" [alt]="'Código QR de la página del torneo' | tr"> } @else { <div class="ph">{{ 'Generando…' | tr }}</div> }
             </div>
-            <p class="call">Escanea para ver<br><b>cuadros, horarios y resultados</b></p>
+            <p class="call">{{ 'Escanea para ver' | tr }}<br><b>{{ 'cuadros, horarios y resultados' | tr }}</b></p>
             <p class="url">{{ shortUrl() }}</p>
             <footer><mp-logo [size]="30" /></footer>
           </article>
         </div>
 
         <div class="modal-foot">
-          <button class="btn ghost" (click)="closed.emit()">Cerrar</button>
-          <button class="btn ghost" (click)="download('png')" [disabled]="busy() || !dataUrl()">Cartel (imagen)</button>
-          <button class="btn" (click)="download('pdf')" [disabled]="busy() || !dataUrl()">{{ busy() ? 'Preparando…' : 'Cartel (PDF A4)' }}</button>
+          <button class="btn ghost" (click)="closed.emit()">{{ 'Cerrar' | tr }}</button>
+          <button class="btn ghost" (click)="download('png')" [disabled]="busy() || !dataUrl()">{{ 'Cartel (imagen)' | tr }}</button>
+          <button class="btn" (click)="download('pdf')" [disabled]="busy() || !dataUrl()">{{ (busy() ? 'Preparando…' : 'Cartel (PDF A4)') | tr }}</button>
         </div>
       </div>
     </div>
@@ -93,9 +95,9 @@ export class QrDialogComponent {
 
   /** Si la página pública no se puede ver, el QR llevaría a «Torneo no disponible». */
   problem = computed(() => {
-    if (!this.t().publicVisible) return 'El torneo está oculto: quien escanee el QR verá «Torneo no disponible». Hazlo público en Ajustes.';
+    if (!this.t().publicVisible) return tr('El torneo está oculto: quien escanee el QR verá «Torneo no disponible». Hazlo público en Ajustes.');
     if (this.club() && this.club()!.verificationStatus !== 'VERIFIED')
-      return 'Tu club aún no está verificado: la página pública no se verá hasta que lo esté.';
+      return tr('Tu club aún no está verificado: la página pública no se verá hasta que lo esté.');
     return '';
   });
 

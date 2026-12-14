@@ -20,6 +20,8 @@ import { SetupGuideComponent } from './setup-guide.component';
 import { CourtsTabComponent } from './courts-tab.component';
 import { PaymentsTabComponent } from './payments-tab.component';
 import { ConflictsDialogComponent, NoSlotMatch } from './conflicts-dialog.component';
+import { TrPipe } from '../../core/tr.pipe';
+import { tr } from '../../core/i18n';
 
 type Tab = 'courts' | 'settings' | 'categories' | 'pairs' | 'payments' | 'draws' | 'schedule' | 'sponsors';
 
@@ -29,25 +31,25 @@ const REFRESH_MS = 30_000;
 /** Gestión completa de un torneo por el organizador. */
 @Component({
   selector: 'mp-tournament',
-  imports: [LoadingComponent, RouterLink, SettingsTabComponent, CategoriesTabComponent, PairsTabComponent, DrawsTabComponent,
+  imports: [TrPipe, LoadingComponent, RouterLink, SettingsTabComponent, CategoriesTabComponent, PairsTabComponent, DrawsTabComponent,
     ScheduleComponent, SponsorsTabComponent, MatchDialogComponent, DrawStatusComponent, ExportMenuComponent, CourtsTabComponent, ConflictsDialogComponent, PaymentsTabComponent, QrDialogComponent, SetupGuideComponent],
   template: `
     <div class="page">
       @if (t(); as tt) {
         <div class="page-head">
           <div>
-            <a class="back" [routerLink]="['/panel/club', tt.clubId]">← {{ club()?.name ?? 'Club' }}</a>
+            <a class="back" [routerLink]="['/panel/club', tt.clubId]">← {{ club()?.name ?? ('Club' | tr) }}</a>
             <h1>{{ tt.name }}</h1>
             <div class="row">
               <span class="chip">{{ status() }}</span>
               <span class="muted small">{{ dates() }}</span>
-              @if (tt.registrationOpen) { <span class="chip ball">Inscripción abierta</span> }
+              @if (tt.registrationOpen) { <span class="chip ball">{{ 'Inscripción abierta' | tr }}</span> }
             </div>
           </div>
           <div class="row">
-            <button class="btn ghost" (click)="copyLink()">Copiar enlace público</button>
-            <a class="btn ghost" [href]="'/t/' + tt.slug" target="_blank" rel="noopener">Ver página pública</a>
-            @if (hasDraws()) { <button class="btn ghost" (click)="qr.set(true)">Código QR</button> }
+            <button class="btn ghost" (click)="copyLink()">{{ 'Copiar enlace público' | tr }}</button>
+            <a class="btn ghost" [href]="'/t/' + tt.slug" target="_blank" rel="noopener">{{ 'Ver página pública' | tr }}</a>
+            @if (hasDraws()) { <button class="btn ghost" (click)="qr.set(true)">{{ 'Código QR' | tr }}</button> }
             <mp-export-menu [t]="tt" [board]="board()" />
           </div>
         </div>
@@ -55,37 +57,37 @@ const REFRESH_MS = 30_000;
         <mp-draw-status [t]="tt" [notes]="noteCount()" [formats]="formatCount()" [unsaved]="unsaved()" (showConflicts)="conflictsFor.set({ matchId: null })" (changed)="reload()" (generated)="tab.set('draws')" />
         @if (club() && club()!.verificationStatus !== 'VERIFIED') {
           <div class="notice warn next">
-            @if (club()!.verificationStatus === 'REJECTED') { <b>No hemos podido verificar tu club.</b> Corrige los datos de la entidad en «Datos del club». }
-            @else { <b>Tu club está pendiente de verificación.</b> }
-            Hasta entonces la página pública del torneo no se verá, no se podrán inscribir parejas por el enlace y no podrás generar los cuadros.
+            @if (club()!.verificationStatus === 'REJECTED') { <b>{{ 'No hemos podido verificar tu club.' | tr }}</b> {{ 'Corrige los datos de la entidad en «Datos del club».' | tr }} }
+            @else { <b>{{ 'Tu club está pendiente de verificación.' | tr }}</b> }
+            {{ 'Hasta entonces la página pública del torneo no se verá, no se podrán inscribir parejas por el enlace y no podrás generar los cuadros.' | tr }}
           </div>
         }
         @if (next(); as n) { <div class="notice next">{{ n }}</div> }
         @if (warningCount()) {
           <div class="notice warn conflicts-bar">
             @if (noSlot().length === warningCount()) {
-              <span><b>{{ warningCount() }} {{ warningCount() === 1 ? 'partido no cabe' : 'partidos no caben' }} en el horario.</b>
-                Amplía el horario, los días o las pistas, o baja la duración del partido, y pulsa «Reprogramar».</span>
-              <button class="btn ghost sm" (click)="conflictsFor.set({ matchId: null })">Ver cuáles</button>
+              <span><b>{{ warningCount() === 1 ? ('1 partido no cabe en el horario.' | tr) : ('{n} partidos no caben en el horario.' | tr: { n: warningCount() }) }}</b>
+                {{ 'Amplía el horario, los días o las pistas, o baja la duración del partido, y pulsa «Reprogramar».' | tr }}</span>
+              <button class="btn ghost sm" (click)="conflictsFor.set({ matchId: null })">{{ 'Ver cuáles' | tr }}</button>
             } @else {
-              <span><b>{{ warningCount() }} {{ warningCount() === 1 ? 'partido tiene' : 'partidos tienen' }} avisos de horario.</b> Revisa las parejas afectadas y contacta con ellas.</span>
-              <button class="btn ghost sm" (click)="conflictsFor.set({ matchId: null })">Ver parejas con problemas</button>
+              <span><b>{{ warningCount() === 1 ? ('1 partido tiene avisos de horario.' | tr) : ('{n} partidos tienen avisos de horario.' | tr: { n: warningCount() }) }}</b> {{ 'Revisa las parejas afectadas y contacta con ellas.' | tr }}</span>
+              <button class="btn ghost sm" (click)="conflictsFor.set({ matchId: null })">{{ 'Ver parejas con problemas' | tr }}</button>
             }
           </div>
         }
 
         <div class="tabs" role="tablist">
           <!-- Orden: ajustes, herramientas del día del torneo y, al final, la preparación. -->
-          <button [class.on]="tab() === 'settings'" (click)="go('settings')">Ajustes</button>
+          <button [class.on]="tab() === 'settings'" (click)="go('settings')">{{ 'Ajustes' | tr }}</button>
           @if (hasMatches()) {
-            <button [class.on]="tab() === 'courts'" (click)="go('courts')">Panel de control@if (liveCount()) { <span class="live tab-live" [title]="liveCount() + ' en juego'">{{ liveCount() }}</span> }</button>
+            <button [class.on]="tab() === 'courts'" (click)="go('courts')">{{ 'Panel de control' | tr }}@if (liveCount()) { <span class="live tab-live" [title]="'{n} en juego' | tr: { n: liveCount() }">{{ liveCount() }}</span> }</button>
           }
-          <button [class.on]="tab() === 'payments'" (click)="go('payments')">Pagos</button>
-          <button [class.on]="tab() === 'draws'" (click)="go('draws')">Cuadros y resultados@if (liveCount()) { <span class="live tab-live" [title]="liveCount() + ' en juego'">{{ liveCount() }}</span> }</button>
-          <button [class.on]="tab() === 'schedule'" (click)="go('schedule')">Horario</button>
-          <button [class.on]="tab() === 'categories'" (click)="go('categories')">Categorías <span class="count">{{ tt.categories.length }}</span></button>
-          <button [class.on]="tab() === 'pairs'" (click)="go('pairs')">Parejas <span class="count">{{ totalPairs() }}</span>@if (pending()) { <span class="chip warn">{{ pending() }} pendientes</span> }</button>
-          <button [class.on]="tab() === 'sponsors'" (click)="go('sponsors')">Patrocinadores</button>
+          <button [class.on]="tab() === 'payments'" (click)="go('payments')">{{ 'Pagos' | tr }}</button>
+          <button [class.on]="tab() === 'draws'" (click)="go('draws')">{{ 'Cuadros y resultados' | tr }}@if (liveCount()) { <span class="live tab-live" [title]="'{n} en juego' | tr: { n: liveCount() }">{{ liveCount() }}</span> }</button>
+          <button [class.on]="tab() === 'schedule'" (click)="go('schedule')">{{ 'Horario' | tr }}</button>
+          <button [class.on]="tab() === 'categories'" (click)="go('categories')">{{ 'Categorías' | tr }} <span class="count">{{ tt.categories.length }}</span></button>
+          <button [class.on]="tab() === 'pairs'" (click)="go('pairs')">{{ 'Parejas' | tr }} <span class="count">{{ totalPairs() }}</span>@if (pending()) { <span class="chip warn">{{ '{n} pendientes' | tr: { n: pending() } }}</span> }</button>
+          <button [class.on]="tab() === 'sponsors'" (click)="go('sponsors')">{{ 'Patrocinadores' | tr }}</button>
         </div>
 
         @switch (tab()) {
@@ -97,7 +99,7 @@ const REFRESH_MS = 30_000;
           @case ('draws') { @if (board(); as b) { <mp-draws-tab [t]="tt" [board]="b" (changed)="reload()" (matchClick)="selected.set($event)" /> } }
           @case ('schedule') {
             @if (board(); as b) {
-              <p class="muted small">Pulsa en un partido para empezarlo en una pista, cambiar su día u hora o meter el resultado.</p>
+              <p class="muted small">{{ 'Pulsa en un partido para empezarlo en una pista, cambiar su día u hora o meter el resultado.' | tr }}</p>
               <mp-schedule [board]="b" [admin]="true" (matchClick)="selected.set($event)" />
             }
           }
@@ -113,7 +115,7 @@ const REFRESH_MS = 30_000;
           <mp-conflicts-dialog [t]="tt" [focusMatchId]="cf.matchId" [noSlot]="noSlot()" (closed)="onConflictsClosed($event)"
                                (editPair)="openPair($event)" />
         }
-      } @else { <mp-loading text="Cargando torneo…" /> }
+      } @else { <mp-loading [text]="'Cargando torneo…' | tr" /> }
     </div>
   `,
   styles: [`
@@ -176,9 +178,9 @@ export class TournamentPage implements OnInit, OnDestroy {
   next = computed(() => {
     const t = this.t();
     if (!t) return '';
-    if (!t.categories.length) return 'Siguiente paso: crea las categorías del torneo (por ejemplo "Cuarta masculina" o "Primera mixta").';
-    if (!this.totalPairs() && !this.pending()) return 'Siguiente paso: inscribe parejas o abre la inscripción pública en Ajustes y comparte el enlace.';
-    if (this.pending()) return `Tienes ${this.pending()} inscripciones pendientes de confirmar en la pestaña Parejas.`;
+    if (!t.categories.length) return tr('Siguiente paso: crea las categorías del torneo (por ejemplo «Cuarta masculina» o «Primera mixta»).');
+    if (!this.totalPairs() && !this.pending()) return tr('Siguiente paso: inscribe parejas o abre la inscripción pública en Ajustes y comparte el enlace.');
+    if (this.pending()) return tr('Tienes {n} inscripciones pendientes de confirmar en la pestaña Parejas.', { n: this.pending() });
     return '';
   });
 
@@ -216,9 +218,9 @@ export class TournamentPage implements OnInit, OnDestroy {
   async go(tab: Tab) {
     if (tab === this.tab()) return;
     if (this.tab() === 'settings' && this.unsaved().length && !(await this.confirm.ask({
-      title: 'Tienes cambios sin guardar',
-      message: `En ${this.unsaved().join(', ')}. Si sales ahora se perderán. Pulsa Cancelar y guárdalos con su botón «Guardar».`,
-      ok: 'Salir sin guardar', danger: true,
+      title: tr('Tienes cambios sin guardar'),
+      message: tr('En {x}. Si sales ahora se perderán. Pulsa Cancelar y guárdalos con su botón «Guardar».', { x: this.unsaved().join(', ') }),
+      ok: tr('Salir sin guardar'), danger: true,
     }))) return;
     this.unsaved.set([]);
     this.tab.set(tab);
@@ -243,6 +245,6 @@ export class TournamentPage implements OnInit, OnDestroy {
 
   copyLink() {
     const url = `${location.origin}/t/${this.t()!.slug}`;
-    navigator.clipboard?.writeText(url).then(() => this.toast.ok('Enlace copiado: ' + url), () => this.toast.show(url));
+    navigator.clipboard?.writeText(url).then(() => this.toast.ok(tr('Enlace copiado: {u}', { u: url })), () => this.toast.show(url));
   }
 }

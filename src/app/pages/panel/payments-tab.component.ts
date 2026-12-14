@@ -6,6 +6,8 @@ import { CategoryPayments, InscriptionCharge, PlayerAccount, PlayerAccounts, Pla
 import { ToastService } from '../../core/toast.service';
 import { saveFile } from '../../shared/files';
 import { accountsCsv, euros, paymentsCsv, paymentsFileName } from './payments-export';
+import { TrPipe } from '../../core/tr.pipe';
+import { tr } from '../../core/i18n';
 
 type Filter = 'all' | 'unpaid' | 'paid';
 type View = 'player' | 'category';
@@ -17,32 +19,32 @@ type View = 'player' | 'category';
  */
 @Component({
   selector: 'mp-payments-tab',
-  imports: [LoadingComponent],
+  imports: [TrPipe, LoadingComponent],
   template: `
-    @if (loading()) { <mp-loading text="Cargando jugadores…" /> }
+    @if (loading()) { <mp-loading [text]="'Cargando jugadores…' | tr" /> }
     @else {
       <div class="row between head">
         <div>
           @if (acc()?.priced) {
-            <b class="big num">{{ eur(acc()!.paid) }}</b><span class="muted"> recaudados de {{ eur(acc()!.total) }} · pendiente <b>{{ eur(acc()!.pending) }}</b></span>
+            <b class="big num">{{ eur(acc()!.paid) }}</b><span class="muted"> {{ 'recaudados de {t}' | tr: { t: eur(acc()!.total) } }} · {{ 'pendiente' | tr }} <b>{{ eur(acc()!.pending) }}</b></span>
             <div class="bar"><span [style.width.%]="acc()!.total ? (acc()!.paid ?? 0) * 100 / acc()!.total! : 0"></span></div>
           } @else {
-            <b class="big num">{{ paidCount() }}</b><span class="muted"> de {{ total() }} inscripciones pagadas</span>
+            <b class="big num">{{ paidCount() }}</b><span class="muted"> {{ 'de {n} inscripciones pagadas' | tr: { n: total() } }}</span>
             <div class="bar"><span [style.width.%]="total() ? paidCount() * 100 / total() : 0"></span></div>
-            <div class="tiny muted" style="margin-top:6px">Pon el precio de inscripción en Ajustes → Datos del torneo para ver los importes.</div>
+            <div class="tiny muted" style="margin-top:6px">{{ 'Pon el precio de inscripción en Ajustes → Datos del torneo para ver los importes.' | tr }}</div>
           }
         </div>
         <div class="row">
           <div class="seg">
-            <button [class.on]="view() === 'player'" (click)="view.set('player')">Por jugador</button>
-            <button [class.on]="view() === 'category'" (click)="view.set('category')">Por categoría</button>
+            <button [class.on]="view() === 'player'" (click)="view.set('player')">{{ 'Por jugador' | tr }}</button>
+            <button [class.on]="view() === 'category'" (click)="view.set('category')">{{ 'Por categoría' | tr }}</button>
           </div>
-          <button class="btn ghost sm" (click)="exportCsv()" [disabled]="!total()" title="Descarga el estado de los pagos en este momento">Exportar a Excel</button>
-          <input class="search" type="search" placeholder="Buscar jugador" [value]="q()" (input)="q.set($any($event.target).value)" aria-label="Buscar jugador">
+          <button class="btn ghost sm" (click)="exportCsv()" [disabled]="!total()" [title]="'Descarga el estado de los pagos en este momento' | tr">{{ 'Exportar a Excel' | tr }}</button>
+          <input class="search" type="search" [placeholder]="'Buscar jugador' | tr" [value]="q()" (input)="q.set($any($event.target).value)" [attr.aria-label]="'Buscar jugador' | tr">
           <div class="seg">
-            <button [class.on]="filter() === 'all'" (click)="filter.set('all')">Todos</button>
-            <button [class.on]="filter() === 'unpaid'" (click)="filter.set('unpaid')">Sin pagar</button>
-            <button [class.on]="filter() === 'paid'" (click)="filter.set('paid')">Pagados</button>
+            <button [class.on]="filter() === 'all'" (click)="filter.set('all')">{{ 'Todos' | tr }}</button>
+            <button [class.on]="filter() === 'unpaid'" (click)="filter.set('unpaid')">{{ 'Sin pagar' | tr }}</button>
+            <button [class.on]="filter() === 'paid'" (click)="filter.set('paid')">{{ 'Pagados' | tr }}</button>
           </div>
         </div>
       </div>
@@ -55,19 +57,19 @@ type View = 'player' | 'category';
                 <button class="acc" (click)="open.set(a.playerId)">
                   <span class="who">
                     <span class="name">{{ a.fullName }}</span>
-                    @if (a.student) { <span class="chip ball">Alumno</span> }
+                    @if (a.student) { <span class="chip ball">{{ 'Alumno' | tr }}</span> }
                     <span class="tiny muted">{{ cats(a) }}</span>
                   </span>
                   <span class="money">
                     @if (a.total != null) { <span class="num">{{ eur(a.total) }}</span> }
-                    @if (fullyPaid(a)) { <span class="chip ok">Pagado</span> }
-                    @else if (a.pending != null) { <span class="chip warn">Debe {{ eur(a.pending) }}</span> }
-                    @else { <span class="chip warn">{{ unpaidCount(a) }} sin pagar</span> }
+                    @if (fullyPaid(a)) { <span class="chip ok">{{ 'Pagado' | tr }}</span> }
+                    @else if (a.pending != null) { <span class="chip warn">{{ 'Debe {x}' | tr: { x: eur(a.pending) } }}</span> }
+                    @else { <span class="chip warn">{{ '{n} sin pagar' | tr: { n: unpaidCount(a) } }}</span> }
                   </span>
                 </button>
               </li>
             } @empty {
-              <li class="small muted empty-row">{{ total() ? 'Ningún jugador con este filtro.' : 'Aún no hay jugadores: aparecerán cuando añadas parejas.' }}</li>
+              <li class="small muted empty-row">{{ (total() ? 'Ningún jugador con este filtro.' : 'Aún no hay jugadores: aparecerán cuando añadas parejas.') | tr }}</li>
             }
           </ul>
         </section>
@@ -76,29 +78,29 @@ type View = 'player' | 'category';
           <section class="panel cat">
             <header class="row between">
               <h3>{{ c.categoryName }}</h3>
-              <span class="small muted">{{ paidIn(c) }} / {{ c.players.length }} pagados</span>
+              <span class="small muted">{{ '{n} / {m} pagados' | tr: { n: paidIn(c), m: c.players.length } }}</span>
             </header>
-            @if (!c.rows.length) { <p class="small muted">Ningún jugador con este filtro.</p> }
+            @if (!c.rows.length) { <p class="small muted">{{ 'Ningún jugador con este filtro.' | tr }}</p> }
             <ul>
               @for (p of c.rows; track p.pairId + p.slot) {
                 <li [class.paid]="!!p.paidAt" [class.pair-start]="p.slot === 1">
                   <div class="who">
                     <span class="name">{{ p.fullName }}</span>
-                    @if (p.student) { <span class="chip ball">Alumno</span> }
-                    @if (p.pairStatus === 'PENDING') { <span class="chip warn">Pareja pendiente</span> }
-                    @if (p.price != null) { <span class="tiny muted">{{ eur(p.price) }} · {{ p.order === 1 ? '1.ª inscripción' : (p.order + '.ª inscripción') }}</span> }
+                    @if (p.student) { <span class="chip ball">{{ 'Alumno' | tr }}</span> }
+                    @if (p.pairStatus === 'PENDING') { <span class="chip warn">{{ 'Pareja pendiente' | tr }}</span> }
+                    @if (p.price != null) { <span class="tiny muted">{{ eur(p.price) }} · {{ '{n}.ª inscripción' | tr: { n: p.order } }}</span> }
                     @if (p.phone) { <span class="tiny muted">{{ p.phone }}</span> }
                   </div>
                   <label class="check" [class.on]="!!p.paidAt">
-                    <input type="checkbox" [attr.aria-label]="'Pagado: ' + p.fullName" [checked]="!!p.paidAt" [disabled]="busy() === key(p)" (click)="toggle(p, $event)">
-                    <span>{{ p.paidAt ? 'Pagado' : 'Sin pagar' }}</span>
+                    <input type="checkbox" [attr.aria-label]="'Pagado: {n}' | tr: { n: p.fullName }" [checked]="!!p.paidAt" [disabled]="busy() === key(p)" (click)="toggle(p, $event)">
+                    <span>{{ (p.paidAt ? 'Pagado' : 'Sin pagar') | tr }}</span>
                   </label>
                 </li>
               }
             </ul>
           </section>
         } @empty {
-          <div class="panel empty"><h3>Aún no hay jugadores</h3><p>Aparecerán aquí cuando añadas parejas.</p></div>
+          <div class="panel empty"><h3>{{ 'Aún no hay jugadores' | tr }}</h3><p>{{ 'Aparecerán aquí cuando añadas parejas.' | tr }}</p></div>
         }
       }
     }
@@ -108,37 +110,37 @@ type View = 'player' | 'category';
         <div class="modal" style="width:min(560px,100%)" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="acc-title">
           <div class="modal-head">
             <div>
-              <h3 id="acc-title">{{ a.fullName }} @if (a.student) { <span class="chip ball">Alumno</span> }</h3>
+              <h3 id="acc-title">{{ a.fullName }} @if (a.student) { <span class="chip ball">{{ 'Alumno' | tr }}</span> }</h3>
               @if (a.phone) { <p class="small muted" style="margin:4px 0 0">{{ a.phone }}</p> }
             </div>
-            <button class="icon-btn" (click)="open.set(null)" aria-label="Cerrar">✕</button>
+            <button class="icon-btn" (click)="open.set(null)" [attr.aria-label]="'Cerrar' | tr">✕</button>
           </div>
           <ul class="lines">
             @for (i of a.inscriptions; track i.pairId + i.slot) {
               <li [class.paid]="!!i.paidAt">
-                <span class="cat-name">{{ i.categoryName }} <span class="tiny muted">· {{ i.order === 1 ? '1.ª inscripción' : (i.order + '.ª inscripción') }}@if (i.pairStatus === 'PENDING') { · pareja pendiente }</span></span>
+                <span class="cat-name">{{ i.categoryName }} <span class="tiny muted">· {{ '{n}.ª inscripción' | tr: { n: i.order } }}@if (i.pairStatus === 'PENDING') { · {{ 'pareja pendiente' | tr }} }</span></span>
                 @if (i.price != null) { <span class="num">{{ eur(i.price) }}</span> }
                 <label class="check" [class.on]="!!i.paidAt">
-                  <input type="checkbox" [attr.aria-label]="'Pagado: ' + i.categoryName" [checked]="!!i.paidAt" [disabled]="!!busy()" (click)="toggleLine(a, i, $event)">
-                  <span>{{ i.paidAt ? 'Pagado' : 'Sin pagar' }}</span>
+                  <input type="checkbox" [attr.aria-label]="'Pagado: {n}' | tr: { n: i.categoryName }" [checked]="!!i.paidAt" [disabled]="!!busy()" (click)="toggleLine(a, i, $event)">
+                  <span>{{ (i.paidAt ? 'Pagado' : 'Sin pagar') | tr }}</span>
                 </label>
               </li>
             }
           </ul>
           @if (a.total != null) {
             <div class="sum">
-              <span>Total <b class="num">{{ eur(a.total) }}</b></span>
-              <span>Pagado <b class="num">{{ eur(a.paid) }}</b></span>
-              <span [class.due]="(a.pending ?? 0) > 0">Pendiente <b class="num">{{ eur(a.pending) }}</b></span>
+              <span>{{ 'Total' | tr }} <b class="num">{{ eur(a.total) }}</b></span>
+              <span>{{ 'Pagado' | tr }} <b class="num">{{ eur(a.paid) }}</b></span>
+              <span [class.due]="(a.pending ?? 0) > 0">{{ 'Pendiente' | tr }} <b class="num">{{ eur(a.pending) }}</b></span>
             </div>
           } @else {
-            <p class="small muted">El torneo no tiene precio de inscripción: pon los precios en Ajustes → Datos del torneo para ver el importe.</p>
+            <p class="small muted">{{ 'El torneo no tiene precio de inscripción: pon los precios en Ajustes → Datos del torneo para ver el importe.' | tr }}</p>
           }
           <div class="modal-foot">
             @if (fullyPaid(a)) {
-              <button class="btn ghost" (click)="payAll(a, false)" [disabled]="!!busy()">Quitar todos los pagos</button>
+              <button class="btn ghost" (click)="payAll(a, false)" [disabled]="!!busy()">{{ 'Quitar todos los pagos' | tr }}</button>
             } @else {
-              <button class="btn" (click)="payAll(a, true)" [disabled]="!!busy()">Marcar todo pagado{{ a.pending ? ' (' + eur(a.pending) + ')' : '' }}</button>
+              <button class="btn" (click)="payAll(a, true)" [disabled]="!!busy()">{{ 'Marcar todo pagado' | tr }}{{ a.pending ? ' (' + eur(a.pending) + ')' : '' }}</button>
             }
           </div>
         </div>
@@ -233,7 +235,7 @@ export class PaymentsTabComponent implements OnChanges {
   exportCsv() {
     if (this.view() === 'player') saveFile(paymentsFileName(this.t().slug, new Date(), '-por-jugador'), accountsCsv(this.acc()?.players ?? []), 'text/csv;charset=utf-8');
     else saveFile(paymentsFileName(this.t().slug), paymentsCsv(this.data()), 'text/csv;charset=utf-8');
-    this.toast.ok('Pagos exportados');
+    this.toast.ok(tr('Pagos exportados'));
   }
 
   paidIn(c: CategoryPayments) { return c.players.filter(p => p.paidAt).length; }
@@ -253,13 +255,13 @@ export class PaymentsTabComponent implements OnChanges {
   private async setOne(who: string, pairId: string, slot: 1 | 2, paid: boolean, price?: number | null) {
     const amount = price != null ? ` (${this.eur(price)})` : '';
     const ok = await this.confirm.ask(paid
-      ? { title: `¿Marcar a ${who} como pagado${amount}?`, message: 'Quedará registrado que ha pagado esta inscripción. Podrás quitarlo si te equivocas.', ok: 'Confirmar' }
-      : { title: `¿Quitar el pago de ${who}?`, message: 'Volverá a aparecer como «Sin pagar».', ok: 'Quitar pago', danger: true });
+      ? { title: tr('¿Marcar a {n} como pagado?', { n: who + amount }), message: tr('Quedará registrado que ha pagado esta inscripción. Podrás quitarlo si te equivocas.'), ok: tr('Confirmar') }
+      : { title: tr('¿Quitar el pago de {n}?', { n: who }), message: tr('Volverá a aparecer como «Sin pagar».'), ok: tr('Quitar pago'), danger: true });
     if (!ok) return;
     this.busy.set(pairId + slot);
     try {
       await this.api.setPlayerPaid(pairId, slot, paid);
-      this.toast.ok(paid ? 'Marcado como pagado' : 'Pago quitado');
+      this.toast.ok(paid ? tr('Marcado como pagado') : tr('Pago quitado'));
       await this.load();
     } catch (e) { this.toast.error(e); }
     finally { this.busy.set(null); }
@@ -268,13 +270,15 @@ export class PaymentsTabComponent implements OnChanges {
   /** Todas las inscripciones del jugador de una vez. */
   async payAll(a: PlayerAccount, paid: boolean) {
     const ok = await this.confirm.ask(paid
-      ? { title: `¿Marcar todo pagado a ${a.fullName}?`, message: `Sus ${a.inscriptions.length} inscripciones quedarán como pagadas${a.pending ? ' (' + this.eur(a.pending) + ' pendientes)' : ''}.`, ok: 'Marcar todo pagado' }
-      : { title: `¿Quitar todos los pagos de ${a.fullName}?`, message: 'Todas sus inscripciones volverán a «Sin pagar».', ok: 'Quitar pagos', danger: true });
+      ? { title: tr('¿Marcar todo pagado a {n}?', { n: a.fullName }), message: a.pending
+          ? tr('Sus {n} inscripciones quedarán como pagadas ({x} pendientes).', { n: a.inscriptions.length, x: this.eur(a.pending) })
+          : tr('Sus {n} inscripciones quedarán como pagadas.', { n: a.inscriptions.length }), ok: tr('Marcar todo pagado') }
+      : { title: tr('¿Quitar todos los pagos de {n}?', { n: a.fullName }), message: tr('Todas sus inscripciones volverán a «Sin pagar».'), ok: tr('Quitar pagos'), danger: true });
     if (!ok) return;
     this.busy.set(a.playerId);
     try {
       await this.api.setPlayerAllPaid(a.playerId, paid);
-      this.toast.ok(paid ? 'Todo pagado' : 'Pagos quitados');
+      this.toast.ok(paid ? tr('Todo pagado') : tr('Pagos quitados'));
       await this.load();
     } catch (e) { this.toast.error(e); }
     finally { this.busy.set(null); }

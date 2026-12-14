@@ -5,17 +5,19 @@ import { isoDate } from '../../core/format';
 import { ToastService } from '../../core/toast.service';
 import { saveFile } from '../../shared/files';
 import { exportJson, matchesCsv, pairsCsv } from './export';
+import { TrPipe } from '../../core/tr.pipe';
 
 /** Botón "Exportar" del torneo: copia completa y listados para Excel. */
 @Component({
   selector: 'mp-export-menu',
+  imports: [TrPipe],
   template: `
     <details class="export" #menu>
-      <summary class="btn ghost">{{ busy() ? 'Preparando…' : 'Exportar' }}</summary>
+      <summary class="btn ghost">{{ (busy() ? 'Preparando…' : 'Exportar') | tr }}</summary>
       <div class="menu" role="menu">
-        <button role="menuitem" (click)="run('json')" [disabled]="busy()"><b>Copia completa</b><span>Todo el torneo en un archivo (JSON). Guárdala antes de cada torneo.</span></button>
-        <button role="menuitem" (click)="run('pairs')" [disabled]="busy()"><b>Parejas (Excel)</b><span>Jugadores, contacto, estado y restricciones.</span></button>
-        <button role="menuitem" (click)="run('matches')" [disabled]="busy()"><b>Partidos y resultados (Excel)</b><span>Horario, pista y resultado de cada partido.</span></button>
+        <button role="menuitem" (click)="run('json')" [disabled]="busy()"><b>{{ 'Copia completa' | tr }}</b><span>{{ 'Todo el torneo en un archivo (JSON). Guárdala antes de cada torneo.' | tr }}</span></button>
+        <button role="menuitem" (click)="run('pairs')" [disabled]="busy()"><b>{{ 'Parejas (Excel)' | tr }}</b><span>{{ 'Jugadores, contacto, estado y restricciones.' | tr }}</span></button>
+        <button role="menuitem" (click)="run('matches')" [disabled]="busy()"><b>{{ 'Partidos y resultados (Excel)' | tr }}</b><span>{{ 'Horario, pista y resultado de cada partido.' | tr }}</span></button>
       </div>
     </details>
   `,
