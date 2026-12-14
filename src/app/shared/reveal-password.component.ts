@@ -1,4 +1,5 @@
 import { Component, input, signal } from '@angular/core';
+import { TrPipe } from '../core/tr.pipe';
 
 /**
  * Botón de ojo para mostrar u ocultar una contraseña. Se coloca junto al input dentro de
@@ -6,9 +7,10 @@ import { Component, input, signal } from '@angular/core';
  */
 @Component({
   selector: 'mp-reveal',
+  imports: [TrPipe],
   template: `
-    <button type="button" class="reveal" (click)="toggle()" [attr.aria-label]="shown() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
-      [attr.aria-pressed]="shown()" [title]="shown() ? 'Ocultar contraseña' : 'Mostrar contraseña'">
+    <button type="button" class="reveal" (click)="toggle()" [attr.aria-label]="(shown() ? 'Ocultar contraseña' : 'Mostrar contraseña') | tr"
+      [attr.aria-pressed]="shown()" [title]="(shown() ? 'Ocultar contraseña' : 'Mostrar contraseña') | tr">
       @if (shown()) {
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.4 10.4 0 0 1 12 5c5 0 9 4.5 10 7-.4 1-1.3 2.4-2.6 3.7M6.6 6.6C4.4 8 2.8 10.2 2 12c1 2.5 5 7 10 7 1.8 0 3.4-.6 4.8-1.4M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
       } @else {

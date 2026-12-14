@@ -1,5 +1,5 @@
-// Utilidades de formato en español
-import { locale } from './i18n';
+// Utilidades de formato (en el idioma de la web)
+import { locale, tr } from './i18n';
 import { BoardPair, CategoryFormat, Gender, MatchView, TournamentStatus } from './models';
 
 const weekday = new Intl.DateTimeFormat(locale(), { weekday: 'long' });
@@ -16,7 +16,7 @@ export function range(a: string, b: string) {
   return a === b ? longDate(a) : `${shortDate(a)} – ${shortDate(b)} ${parseDate(b).getFullYear()}`;
 }
 export function when(m: MatchView) {
-  return m.playDate ? `${dayName(m.playDate)} ${hhmm(m.startTime)}` : 'Sin horario';
+  return m.playDate ? `${dayName(m.playDate)} ${hhmm(m.startTime)}` : tr('Sin horario');
 }
 export function pairLabel(p?: BoardPair) { return p ? `${p.player1} - ${p.player2}` : ''; }
 export function scoreText(score?: number[][]) { return (score ?? []).map(s => `${s[0]}-${s[1]}`).join('  '); }
@@ -25,13 +25,13 @@ export function isoDate(d: Date) {
 }
 
 export const STATUS_LABEL: Record<TournamentStatus, string> = {
-  DRAFT: 'Borrador', REGISTRATION: 'Inscripciones', DRAW_READY: 'Cuadros listos', IN_PROGRESS: 'En juego', FINISHED: 'Finalizado',
+  DRAFT: tr('Borrador'), REGISTRATION: tr('Inscripciones'), DRAW_READY: tr('Cuadros listos'), IN_PROGRESS: tr('En juego'), FINISHED: tr('Finalizado'),
 };
 export const FORMAT_LABEL: Record<CategoryFormat, string> = {
-  KNOCKOUT: 'Eliminatoria', KNOCKOUT_CONSOLATION: 'Cuadro + consolación', LEAGUE: 'Liguilla',
+  KNOCKOUT: tr('Eliminatoria'), KNOCKOUT_CONSOLATION: tr('Cuadro + consolación'), LEAGUE: tr('Liguilla'),
 };
-export const GENDER_LABEL: Record<Gender, string> = { MASCULINA: 'Masculina', FEMENINA: 'Femenina', MIXTA: 'Mixta', OPEN: 'Open' };
-export const DAYS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+export const GENDER_LABEL: Record<Gender, string> = { MASCULINA: tr('Masculina'), FEMENINA: tr('Femenina'), MIXTA: tr('Mixta'), OPEN: 'Open' };
+export const DAYS = [tr('Lunes'), tr('Martes'), tr('Miércoles'), tr('Jueves'), tr('Viernes'), tr('Sábado'), tr('Domingo')];
 
 /** Colores por categoría (si el organizador no elige uno). */
 export const CATEGORY_COLORS = ['#2c4a72', '#a07a3f', '#3c6e5a', '#7a4660', '#9a5236', '#3a6875', '#6b6a3a', '#4f4874'];
@@ -41,12 +41,12 @@ export function categoryColor(c: { color?: string; position: number }) {
 
 /** Cargo de quien da de alta el club en la entidad. */
 export const CLUB_ROLE: Record<import('./models').ClubRole, string> = {
-  PRESIDENT: 'Presidente/a', SECRETARY: 'Secretario/a', TREASURER: 'Tesorero/a', BOARD_MEMBER: 'Miembro de la junta directiva',
-  OWNER: 'Propietario/a o administrador/a de la empresa', MANAGER: 'Gerente o director/a', STAFF: 'Empleado/a autorizado/a',
+  PRESIDENT: tr('Presidente/a'), SECRETARY: tr('Secretario/a'), TREASURER: tr('Tesorero/a'), BOARD_MEMBER: tr('Miembro de la junta directiva'),
+  OWNER: tr('Propietario/a o administrador/a de la empresa'), MANAGER: tr('Gerente o director/a'), STAFF: tr('Empleado/a autorizado/a'),
 };
 
 /** Nombre del formato de los partidos. */
 export const MATCH_FORMAT_LABEL: Record<'SUPER_TIEBREAK' | 'THREE_SETS', string> = {
-  SUPER_TIEBREAK: '2 sets + super tie-break',
-  THREE_SETS: '3 sets',
+  SUPER_TIEBREAK: tr('2 sets + super tie-break'),
+  THREE_SETS: tr('3 sets'),
 };

@@ -1,4 +1,5 @@
 import { Component, input } from '@angular/core';
+import { tr } from '../core/i18n';
 
 /**
  * Indicador de carga: una pelota dorada botando con su sombra y el texto debajo.
@@ -44,6 +45,6 @@ import { Component, input } from '@angular/core';
   `],
 })
 export class LoadingComponent {
-  text = input('Cargando…');
+  text = input(tr('Cargando…'));
   inline = input(false);
 }

@@ -1,6 +1,7 @@
 import { Injectable, signal, computed } from '@angular/core';
 import { createClient, processLock, Session, SupabaseClient } from '@supabase/supabase-js';
 import { environment } from '../../environments/environment';
+import { tr } from './i18n';
 
 /** Login / registro / subida de imágenes con Supabase. */
 @Injectable({ providedIn: 'root' })
@@ -78,40 +79,42 @@ export class SupabaseService {
   /** Sube una imagen al bucket público dentro de la carpeta del usuario y devuelve su URL. */
   async uploadImage(file: File, folder: string): Promise<string> {
     const user = this.session()?.user.id;
-    if (!user) throw new Error('Inicia sesión para subir imágenes');
-    if (file.size > 2 * 1024 * 1024) throw new Error('La imagen no puede superar 2 MB');
+    if (!user) throw new Error(tr('Inicia sesión para subir imágenes'));
+    if (file.size > 2 * 1024 * 1024) throw new Error(tr('La imagen no puede superar 2 MB'));
     const ext = (file.name.split('.').pop() || 'png').toLowerCase();
     const path = `${user}/${folder}/${Date.now()}.${ext}`;
     const bucket = this.client.storage.from(environment.storageBucket);
     const { error } = await bucket.upload(path, file, { upsert: true, contentType: file.type });
-    if (error) throw new Error('No se pudo subir la imagen: ' + error.message);
+    if (error) throw new Error(tr('No se pudo subir la imagen: {e}', { e: error.message }));
     return bucket.getPublicUrl(path).data.publicUrl;
   }
 }
 
 export function translate(msg: string): string {
   const m = msg.toLowerCase();
-  if (m.includes('invalid login')) return 'Email o contraseña incorrectos';
-  if (m.includes('already registered')) return 'Ya existe una cuenta con ese email';
-  if (m.includes('email not confirmed')) return 'Confirma tu email antes de entrar (revisa tu bandeja de entrada)';
+  if (m.includes('invalid login')) return tr('Email o contraseña incorrectos');
+  if (m.includes('already registered')) return tr('Ya existe una cuenta con ese email');
+  if (m.includes('email not confirmed')) return tr('Confirma tu email antes de entrar (revisa tu bandeja de entrada)');
   const len = /password should be at least (\d+)/.exec(m);
-  if (len) return `La contraseña debe tener al menos ${len[1]} caracteres`;
+  if (len) return tr('La contraseña debe tener al menos {n} caracteres', { n: len[1] });
   if (m.includes('password should contain')) return passwordRules(msg);
-  if (m.includes('weak') && m.includes('password')) return 'Contraseña demasiado débil o muy conocida: elige otra más difícil de adivinar';
-  if (m.includes('fetch')) return 'No se puede conectar con el servidor de acceso';
-  if (m.includes('should be different')) return 'La contraseña nueva tiene que ser distinta de la anterior';
-  if (m.includes('session missing') || m.includes('not authenticated')) return 'El enlace ha caducado. Pide uno nuevo para cambiar la contraseña';
+  if (m.includes('weak') && m.includes('password')) return tr('Contraseña demasiado débil o muy conocida: elige otra más difícil de adivinar');
+  if (m.includes('fetch')) return tr('No se puede conectar con el servidor de acceso');
+  if (m.includes('should be different')) return tr('La contraseña nueva tiene que ser distinta de la anterior');
+  if (m.includes('session missing') || m.includes('not authenticated')) return tr('El enlace ha caducado. Pide uno nuevo para cambiar la contraseña');
   return msg;
 }
 
 /** «Password should contain at least one character of each: abc…, ABC…, 0123456789» → qué tipos de caracteres pide. */
 export function passwordRules(msg: string): string {
   const need: string[] = [];
-  if (msg.includes('abcdefghijklmnopqrstuvwxyz')) need.push('minúsculas');
-  if (msg.includes('ABCDEFGHIJKLMNOPQRSTUVWXYZ')) need.push('mayúsculas');
-  if (msg.includes('0123456789')) need.push('números');
-  if (/[!@#$%^&*]/.test(msg)) need.push('algún símbolo (!@#$…)');
-  return need.length ? `La contraseña tiene que llevar ${need.join(', ').replace(/, ([^,]*)$/, ' y $1')}` : 'La contraseña no cumple los requisitos de seguridad';
+  if (msg.includes('abcdefghijklmnopqrstuvwxyz')) need.push(tr('minúsculas'));
+  if (msg.includes('ABCDEFGHIJKLMNOPQRSTUVWXYZ')) need.push(tr('mayúsculas'));
+  if (msg.includes('0123456789')) need.push(tr('números'));
+  if (/[!@#$%^&*]/.test(msg)) need.push(tr('algún símbolo (!@#$…)'));
+  return need.length
+    ? tr('La contraseña tiene que llevar {x}', { x: need.join(', ').replace(/, ([^,]*)$/, ` ${tr('y')} $1`) })
+    : tr('La contraseña no cumple los requisitos de seguridad');
 }
 
 /** Nombre con el que se guarda la sesión (vacío = el que Supabase deduce de su dirección). */
@@ -124,6 +127,6 @@ function readLinkError(): string {
   const p = new URLSearchParams(location.hash.slice(1) || location.search.slice(1));
   const code = p.get('error_code') ?? '';
   if (!p.get('error') && !code) return '';
-  if (code === 'otp_expired') return 'El enlace ha caducado o ya se ha usado.';
-  return p.get('error_description') || 'El enlace no es válido.';
+  if (code === 'otp_expired') return tr('El enlace ha caducado o ya se ha usado.');
+  return p.get('error_description') || tr('El enlace no es válido.');
 }

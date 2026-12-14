@@ -1,4 +1,6 @@
 import { Component, DestroyRef, inject, input, signal } from '@angular/core';
+import { TrPipe } from '../core/tr.pipe';
+import { tr } from '../core/i18n';
 
 /**
  * Capa de espera a pantalla completa con una pelota de pádel botando. Si tarda, cambia el mensaje
@@ -6,6 +8,7 @@ import { Component, DestroyRef, inject, input, signal } from '@angular/core';
  */
 @Component({
   selector: 'mp-loading-overlay',
+  imports: [TrPipe],
   template: `
     <div class="overlay" role="status" aria-live="polite">
       <div class="box">
@@ -15,7 +18,7 @@ import { Component, DestroyRef, inject, input, signal } from '@angular/core';
           <div class="line"></div>
         </div>
         <p class="title">{{ title() }}</p>
-        <p class="sub">{{ seconds() < 12 ? subtitle() : 'Sigue trabajando… si el servidor estaba en reposo puede tardar hasta un minuto.' }}</p>
+        <p class="sub">{{ seconds() < 12 ? subtitle() : ('Sigue trabajando… si el servidor estaba en reposo puede tardar hasta un minuto.' | tr) }}</p>
         <p class="time">{{ seconds() }} s</p>
       </div>
     </div>
@@ -46,8 +49,8 @@ import { Component, DestroyRef, inject, input, signal } from '@angular/core';
   `],
 })
 export class LoadingOverlayComponent {
-  title = input('Generando cuadros y horarios…');
-  subtitle = input('Colocando a las parejas según su disponibilidad. Puede tardar unos segundos.');
+  title = input(tr('Generando cuadros y horarios…'));
+  subtitle = input(tr('Colocando a las parejas según su disponibilidad. Puede tardar unos segundos.'));
   seconds = signal(0);
 
   constructor() {

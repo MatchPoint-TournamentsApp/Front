@@ -3,10 +3,11 @@ import { RouterLink } from '@angular/router';
 import { TournamentSummary } from '../core/models';
 import { range, STATUS_LABEL } from '../core/format';
 import { AssetPipe } from '../core/asset-url';
+import { TrPipe } from '../core/tr.pipe';
 
 @Component({
   selector: 'mp-tournament-card',
-  imports: [AssetPipe, RouterLink],
+  imports: [TrPipe, AssetPipe, RouterLink],
   template: `
     <a class="tc" [routerLink]="link()" [style.--c]="t().primaryColor">
       <div class="head">
@@ -19,8 +20,8 @@ import { AssetPipe } from '../core/asset-url';
       <div class="date">{{ dates() }}</div>
       <div class="row tags">
         <span class="chip" [class.ok]="t().status === 'IN_PROGRESS'">{{ status() }}</span>
-        @if (t().registrationOpen) { <span class="chip ball">Inscripción abierta</span> }
-        <span class="count">{{ t().categories }} cat. · {{ t().pairs }} parejas</span>
+        @if (t().registrationOpen) { <span class="chip ball">{{ 'Inscripción abierta' | tr }}</span> }
+        <span class="count">{{ '{c} cat. · {p} parejas' | tr: { c: t().categories, p: t().pairs } }}</span>
       </div>
     </a>
   `,

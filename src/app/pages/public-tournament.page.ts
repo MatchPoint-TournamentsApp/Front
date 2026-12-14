@@ -14,14 +14,15 @@ import { SponsorStripComponent } from './sponsor-strip.component';
 import { MyMatchesComponent } from './my-matches.component';
 import { AssetPipe } from '../core/asset-url';
 import { StatsService, TournamentSection } from '../core/stats.service';
+import { TrPipe } from '../core/tr.pipe';
 
 /** Página pública del torneo (invitados): cuadros, horario, normas e inscripción. */
 @Component({
   selector: 'mp-public-tournament',
-  imports: [AssetPipe, LoadingComponent, CategoryBoardComponent, HonorBoardComponent, ScheduleComponent, PosterComponent, RegistrationFormComponent, SponsorStripComponent, MyMatchesComponent],
+  imports: [TrPipe, AssetPipe, LoadingComponent, CategoryBoardComponent, HonorBoardComponent, ScheduleComponent, PosterComponent, RegistrationFormComponent, SponsorStripComponent, MyMatchesComponent],
   template: `
     @if (error()) {
-      <div class="page"><div class="panel empty"><h3>Torneo no disponible</h3><p>{{ error() }}</p></div></div>
+      <div class="page"><div class="panel empty"><h3>{{ 'Torneo no disponible' | tr }}</h3><p>{{ error() }}</p></div></div>
     } @else if (board(); as b) {
       <header class="band on-dark">
         <div class="inner">
@@ -40,47 +41,47 @@ import { StatsService, TournamentSection } from '../core/stats.service';
       <div class="page">
         @if (b.tournament.description) { <p class="desc">{{ b.tournament.description }}</p> }
         <div class="tabs">
-          <button [class.on]="tab() === 'draws'" (click)="openTab('draws')">Cuadros@if (liveCount(b)) { <span class="live tab-live" [title]="liveCount(b) + ' en juego'">{{ liveCount(b) }}</span> }</button>
-          <button [class.on]="tab() === 'schedule'" (click)="openTab('schedule')">Horario</button>
-          <button [class.on]="tab() === 'rules'" (click)="openTab('rules')">Normas</button>
-          @if (b.tournament.registrationOpen) { <button [class.on]="tab() === 'signup'" (click)="openTab('signup')">Inscripción</button> }
+          <button [class.on]="tab() === 'draws'" (click)="openTab('draws')">{{ 'Cuadros' | tr }}@if (liveCount(b)) { <span class="live tab-live" [title]="'{n} en juego' | tr: { n: liveCount(b) }">{{ liveCount(b) }}</span> }</button>
+          <button [class.on]="tab() === 'schedule'" (click)="openTab('schedule')">{{ 'Horario' | tr }}</button>
+          <button [class.on]="tab() === 'rules'" (click)="openTab('rules')">{{ 'Normas' | tr }}</button>
+          @if (b.tournament.registrationOpen) { <button [class.on]="tab() === 'signup'" (click)="openTab('signup')">{{ 'Inscripción' | tr }}</button> }
         </div>
         @if (live() && updatedText()) {
-          <p class="updated tiny muted" title="La página se actualiza sola cada 30 segundos">
-            <span class="pulse"></span>Resultados al día · actualizado a las {{ updatedText() }}
+          <p class="updated tiny muted" [title]="'La página se actualiza sola cada 30 segundos' | tr">
+            <span class="pulse"></span>{{ 'Resultados al día · actualizado a las {h}' | tr: { h: updatedText() } }}
           </p>
         }
 
         @if (tab() === 'draws' || tab() === 'schedule') { <mp-my-matches [board]="b" /> }
         @switch (tab()) {
           @case ('draws') {
-            @if (!b.categories.length) { <div class="panel empty"><h3>Sin categorías todavía</h3></div> }
+            @if (!b.categories.length) { <div class="panel empty"><h3>{{ 'Sin categorías todavía' | tr }}</h3></div> }
             @else {
               <div class="row between" style="margin-bottom:14px">
                 <div class="seg">
                   @for (c of b.categories; track c.category.id) {
                     <button [class.on]="!honor() && c.category.id === current()?.category?.id" (click)="catId.set(c.category.id)">
                       <span class="dot" [style.background]="color(c)"></span>{{ c.category.name }}
-                      @if (liveIn(c)) { <span class="live cat-live" [title]="liveIn(c) + ' en juego'"></span> }
+                      @if (liveIn(c)) { <span class="live cat-live" [title]="'{n} en juego' | tr: { n: liveIn(c) }"></span> }
                     </button>
                   }
-                  @if (hasHonor()) { <button class="honor-chip" [class.on]="honor()" (click)="catId.set('honor')">🏆 Cuadro de honor</button> }
+                  @if (hasHonor()) { <button class="honor-chip" [class.on]="honor()" (click)="catId.set('honor')">🏆 {{ 'Cuadro de honor' | tr }}</button> }
                 </div>
               </div>
               @if (honor()) {
                 <mp-honor-board [board]="b" />
                 <div class="dl">
-                <span class="tiny muted">Descargar</span>
+                <span class="tiny muted">{{ 'Descargar' | tr }}</span>
                 <button class="dl-btn" (click)="openPoster('pdf')">PDF</button>
-                <button class="dl-btn" (click)="openPoster('png')">Imagen</button>
+                <button class="dl-btn" (click)="openPoster('png')">{{ 'Imagen' | tr }}</button>
               </div>
               } @else if (current(); as c) {
                 <mp-category-board [board]="c" />
                 @if (c.category.drawGenerated) {
                 <div class="dl">
-                <span class="tiny muted">Descargar</span>
+                <span class="tiny muted">{{ 'Descargar' | tr }}</span>
                 <button class="dl-btn" (click)="openPoster('pdf')">PDF</button>
-                <button class="dl-btn" (click)="openPoster('png')">Imagen</button>
+                <button class="dl-btn" (click)="openPoster('png')">{{ 'Imagen' | tr }}</button>
               </div>
                 }
               }
@@ -89,9 +90,9 @@ import { StatsService, TournamentSection } from '../core/stats.service';
           @case ('schedule') { <mp-schedule [board]="b" /> }
           @case ('rules') {
             <div class="panel rules">
-              <h3>Formato de juego</h3>
-              <p>Todos los partidos se jugarán a {{ b.tournament.scoringFormat }}.</p>
-              @if (b.tournament.rules) { <h3>Normas del torneo</h3><div class="pre">{{ b.tournament.rules }}</div> }
+              <h3>{{ 'Formato de juego' | tr }}</h3>
+              <p>{{ 'Todos los partidos se jugarán a {f}.' | tr: { f: b.tournament.scoringFormat } }}</p>
+              @if (b.tournament.rules) { <h3>{{ 'Normas del torneo' | tr }}</h3><div class="pre">{{ b.tournament.rules }}</div> }
             </div>
           }
           @case ('signup') { <mp-registration-form [board]="b" /> }
@@ -100,7 +101,7 @@ import { StatsService, TournamentSection } from '../core/stats.service';
       </div>
       @if (poster(); as kind) { <mp-poster [board]="b" [category]="honor() ? null : current() ?? null" [kind]="kind" (closed)="poster.set(null)" /> }
     } @else {
-      <div class="page"><mp-loading text="Cargando torneo…" /></div>
+      <div class="page"><mp-loading [text]="'Cargando torneo…' | tr" /></div>
     }
   `,
   styles: [`

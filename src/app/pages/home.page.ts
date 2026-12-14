@@ -2,24 +2,25 @@ import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SupabaseService } from '../core/supabase.service';
 import { SuggestionDialogComponent } from '../shared/suggestion-dialog.component';
+import { TrPipe } from '../core/tr.pipe';
 
 /** Portada: solo la marca, un eslogan y los accesos principales. */
 @Component({
   selector: 'mp-home',
-  imports: [RouterLink, SuggestionDialogComponent],
+  imports: [TrPipe, RouterLink, SuggestionDialogComponent],
   template: `
     <section class="hero on-dark">
       <div class="inner">
         <img class="mark" src="brand/mark-800.png" alt="">
         <h1><span>Matchzon<span class="last">e</span></span><span class="app">sports</span></h1>
         <hr>
-        <p class="lead">Cuadros, horarios y resultados en un solo lugar.</p>
+        <p class="lead">{{ 'Cuadros, horarios y resultados en un solo lugar.' | tr }}</p>
         <div class="cta">
-          <a class="btn lg ball" routerLink="/torneos">Ver torneos</a>
-          @if (supa.loggedIn()) { <a class="btn lg ghost" routerLink="/panel">Mi club</a> }
-          @else { <a class="btn lg ghost" routerLink="/entrar">Acceder</a> }
+          <a class="btn lg ball" routerLink="/torneos">{{ 'Ver torneos' | tr }}</a>
+          @if (supa.loggedIn()) { <a class="btn lg ghost" routerLink="/panel">{{ 'Mi club' | tr }}</a> }
+          @else { <a class="btn lg ghost" routerLink="/entrar">{{ 'Acceder' | tr }}</a> }
         </div>
-        <button class="improve" type="button" (click)="suggest.set(true)">¿Nos ayudas a mejorar? <span>Cuéntanos tu idea →</span></button>
+        <button class="improve" type="button" (click)="suggest.set(true)">{{ '¿Nos ayudas a mejorar?' | tr }} <span>{{ 'Cuéntanos tu idea →' | tr }}</span></button>
       </div>
     </section>
     @if (suggest()) { <mp-suggestion-dialog (closed)="suggest.set(false)" /> }

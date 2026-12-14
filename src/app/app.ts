@@ -6,28 +6,30 @@ import { StatsService } from './core/stats.service';
 import { ToastService } from './core/toast.service';
 import { ConfirmDialogComponent } from './shared/confirm-dialog.component';
 import { LogoComponent } from './shared/logo.component';
+import { LangSwitchComponent } from './shared/lang-switch.component';
+import { TrPipe } from './core/tr.pipe';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, LogoComponent, ConfirmDialogComponent],
+  imports: [TrPipe, LangSwitchComponent, RouterOutlet, RouterLink, RouterLinkActive, LogoComponent, ConfirmDialogComponent],
   template: `
     <header class="top on-dark">
       <div class="bar">
-        <a routerLink="/" class="brand" aria-label="MatchZone, inicio"><mp-logo [size]="34" [inverse]="true" /></a>
-        <button class="burger" type="button" (click)="menu.set(!menu())" [attr.aria-expanded]="menu()" aria-controls="mp-nav" aria-label="Menú">
+        <a routerLink="/" class="brand" [attr.aria-label]="'MatchZone, inicio' | tr"><mp-logo [size]="34" [inverse]="true" /></a>
+        <button class="burger" type="button" (click)="menu.set(!menu())" [attr.aria-expanded]="menu()" aria-controls="mp-nav" [attr.aria-label]="'Menú' | tr">
           <span></span><span></span>
         </button>
         <nav id="mp-nav" [class.open]="menu()">
-          <a routerLink="/torneos" routerLinkActive="on">Torneos</a>
-          <a routerLink="/quienes-somos" routerLinkActive="on">Quiénes somos</a>
-          <a routerLink="/contacto" routerLinkActive="on">Contacto</a>
+          <a routerLink="/torneos" routerLinkActive="on">{{ 'Torneos' | tr }}</a>
+          <a routerLink="/quienes-somos" routerLinkActive="on">{{ 'Quiénes somos' | tr }}</a>
+          <a routerLink="/contacto" routerLinkActive="on">{{ 'Contacto' | tr }}</a>
           @if (supa.loggedIn()) {
-            <a routerLink="/panel" routerLinkActive="on">Mi club</a>
+            <a routerLink="/panel" routerLinkActive="on">{{ 'Mi club' | tr }}</a>
             @if (account.isAdmin()) { <a routerLink="/admin" routerLinkActive="on">Administración</a> }
-            <button class="btn ghost sm" (click)="logout()">Salir</button>
+            <button class="btn ghost sm" (click)="logout()">{{ 'Salir' | tr }}</button>
           } @else {
-            <a routerLink="/entrar" routerLinkActive="on">Entrar</a>
-            <a routerLink="/registro" class="btn ball sm">Crear cuenta</a>
+            <a routerLink="/entrar" routerLinkActive="on">{{ 'Entrar' | tr }}</a>
+            <a routerLink="/registro" class="btn ball sm">{{ 'Crear cuenta' | tr }}</a>
           }
         </nav>
       </div>
@@ -38,9 +40,9 @@ import { LogoComponent } from './shared/logo.component';
     }
     @if (account.blocked()) {
       <div class="blocked" role="alert">
-        <b>Tu cuenta está bloqueada.</b>
-        @if (account.profile()?.blockedReason; as r) { <span>Motivo: {{ r }}.</span> }
-        <span>Puedes seguir viendo los torneos públicos. Si crees que es un error, contacta con MatchZone.</span>
+        <b>{{ 'Tu cuenta está bloqueada.' | tr }}</b>
+        @if (account.profile()?.blockedReason; as r) { <span>{{ 'Motivo: {r}.' | tr: { r } }}</span> }
+        <span>{{ 'Puedes seguir viendo los torneos públicos. Si crees que es un error, contacta con MatchZone.' | tr }}</span>
       </div>
     }
     <main><router-outlet /></main>
@@ -48,17 +50,18 @@ import { LogoComponent } from './shared/logo.component';
       <div class="inner">
         <mp-logo [size]="40" [inverse]="true" />
         <nav>
-          <a routerLink="/torneos">Torneos</a>
-          <a [routerLink]="supa.loggedIn() ? '/panel' : '/registro'">Organizar un torneo</a>
-          <a routerLink="/quienes-somos">Quiénes somos</a>
-          <a routerLink="/contacto">Contacto</a>
+          <a routerLink="/torneos">{{ 'Torneos' | tr }}</a>
+          <a [routerLink]="supa.loggedIn() ? '/panel' : '/registro'">{{ 'Organizar un torneo' | tr }}</a>
+          <a routerLink="/quienes-somos">{{ 'Quiénes somos' | tr }}</a>
+          <a routerLink="/contacto">{{ 'Contacto' | tr }}</a>
         </nav>
         <span class="copy">© {{ year }} MatchZone</span>
       </div>
       <div class="legal">
-        <a routerLink="/aviso-legal">Aviso legal</a>
-        <a routerLink="/privacidad">Privacidad</a>
-        <a routerLink="/condiciones">Condiciones de uso</a>
+        <a routerLink="/aviso-legal">{{ 'Aviso legal' | tr }}</a>
+        <a routerLink="/privacidad">{{ 'Privacidad' | tr }}</a>
+        <a routerLink="/condiciones">{{ 'Condiciones de uso' | tr }}</a>
+        <mp-lang-switch class="lang" />
       </div>
     </footer>
     <mp-confirm-dialog />
@@ -100,6 +103,7 @@ import { LogoComponent } from './shared/logo.component';
     .legal { max-width: var(--page-max); margin: 0 auto; padding: 14px var(--gutter) 22px; border-top: 1px solid var(--night-3); display: flex; flex-wrap: wrap; gap: 6px 22px; }
     .legal a { color: var(--cream-2); font-size: .78rem; letter-spacing: .04em; text-decoration: none; opacity: .8; }
     .legal a:hover { color: var(--cream); opacity: 1; }
+    .legal .lang { margin-left: auto; margin-top: -4px; }
     @media (max-width: 680px) {
       .foot .inner { flex-direction: column; align-items: flex-start; }
       .foot nav { display: flex; flex-direction: row; width: auto; padding: 0; justify-content: flex-start; }

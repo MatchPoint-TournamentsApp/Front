@@ -1,6 +1,8 @@
 import { Component, inject, input } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { isPending, LEGAL } from '../core/legal';
+import { lang } from '../core/i18n';
+import { TrPipe } from '../core/tr.pipe';
 
 /** Dato del titular; si aún falta se muestra resaltado. */
 @Component({
@@ -19,9 +21,12 @@ export class FillComponent {
  */
 @Component({
   selector: 'mp-legal',
-  imports: [RouterLink, FillComponent],
+  imports: [RouterLink, FillComponent, TrPipe],
   template: `
-    <article class="page narrow legal">
+    @if (otherLang) {
+      <p class="page narrow lang-note" role="note">{{ 'Este texto solo está disponible en español, que es la versión con validez legal.' | tr }}</p>
+    }
+    <article class="page narrow legal" lang="es">
       @switch (doc) {
         @case ('legal') {
           <span class="eyebrow">Información legal</span>
@@ -203,6 +208,7 @@ export class FillComponent {
     </article>
   `,
   styles: [`
+    .lang-note { margin-top: 24px; margin-bottom: -24px; padding: 10px 14px; background: var(--warn-bg); color: #6e4a12; border-radius: var(--r-md, 8px); font-size: .9rem; }
     .legal h1 { margin: 12px 0 6px; }
     .upd { color: var(--ink-3); font-size: .85rem; margin-bottom: 28px; }
     h2 { font-size: 1.15rem; font-weight: 500; margin: 30px 0 10px; }
@@ -214,6 +220,7 @@ export class FillComponent {
 })
 export class LegalPage {
   L = LEGAL;
+  otherLang = lang() !== 'es';
   // El NIF se oculta mientras esté pendiente (el usuario lo añadirá más adelante).
   pending = isPending;
   doc = inject(ActivatedRoute).snapshot.data['doc'] as 'legal' | 'privacy' | 'terms';

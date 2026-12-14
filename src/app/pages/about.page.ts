@@ -3,17 +3,19 @@ import { RouterLink } from '@angular/router';
 import { isPending, LEGAL } from '../core/legal';
 import { SupabaseService } from '../core/supabase.service';
 import { FillComponent } from './legal.page';
+import { TrPipe } from '../core/tr.pipe';
+import { tr } from '../core/i18n';
 
 /** Quiénes somos: qué es MatchZone, misión, visión, valores, manuales y datos del titular. */
 @Component({
   selector: 'mp-about',
-  imports: [RouterLink, FillComponent],
+  imports: [TrPipe, RouterLink, FillComponent],
   template: `
     <header class="band on-dark">
       <div class="inner">
-        <span class="eyebrow">Quiénes somos</span>
-        <h1>Torneos deportivos,<br>bien organizados</h1>
-        <p class="lead">{{ L.brand }} es la herramienta con la que los clubes organizan sus torneos deportivos, empezando por el pádel: inscripciones, cuadros, horarios y resultados en un solo sitio, y una página pública para que los jugadores lo sigan todo desde el móvil.</p>
+        <span class="eyebrow">{{ 'Quiénes somos' | tr }}</span>
+        <h1>{{ 'Torneos deportivos,' | tr }}<br>{{ 'bien organizados' | tr }}</h1>
+        <p class="lead">{{ '{b} es la herramienta con la que los clubes organizan sus torneos deportivos, empezando por el pádel: inscripciones, cuadros, horarios y resultados en un solo sitio, y una página pública para que los jugadores lo sigan todo desde el móvil.' | tr: { b: L.brand } }}</p>
       </div>
       <hr class="gold-rule">
     </header>
@@ -21,20 +23,20 @@ import { FillComponent } from './legal.page';
     <div class="page about">
       <section class="pair">
         <article class="card">
-          <span class="eyebrow">Misión</span>
-          <h2>Que organizar un torneo sea sencillo</h2>
-          <p>Ayudamos a los clubes a montar sus torneos sin hojas de cálculo ni horas cuadrando horarios a mano, respetando siempre la disponibilidad de cada pareja, para que el organizador dedique su tiempo al club y los jugadores a jugar.</p>
+          <span class="eyebrow">{{ 'Misión' | tr }}</span>
+          <h2>{{ 'Que organizar un torneo sea sencillo' | tr }}</h2>
+          <p>{{ 'Ayudamos a los clubes a montar sus torneos sin hojas de cálculo ni horas cuadrando horarios a mano, respetando siempre la disponibilidad de cada pareja, para que el organizador dedique su tiempo al club y los jugadores a jugar.' | tr }}</p>
         </article>
         <article class="card">
-          <span class="eyebrow">Visión</span>
-          <h2>La referencia de los clubes deportivos</h2>
-          <p>Queremos ser la herramienta de referencia para organizar torneos deportivos: empezando por el pádel, primero en España y después en Europa, con una experiencia igual de clara para el club que organiza y para el jugador que se inscribe.</p>
+          <span class="eyebrow">{{ 'Visión' | tr }}</span>
+          <h2>{{ 'La referencia de los clubes deportivos' | tr }}</h2>
+          <p>{{ 'Queremos ser la herramienta de referencia para organizar torneos deportivos: empezando por el pádel, primero en España y después en Europa, con una experiencia igual de clara para el club que organiza y para el jugador que se inscribe.' | tr }}</p>
         </article>
       </section>
 
       <section>
-        <span class="eyebrow">Valores</span>
-        <h2 class="sec">Lo que nos guía</h2>
+        <span class="eyebrow">{{ 'Valores' | tr }}</span>
+        <h2 class="sec">{{ 'Lo que nos guía' | tr }}</h2>
         <div class="values">
           @for (v of values; track v.t) {
             <article class="value">
@@ -47,8 +49,8 @@ import { FillComponent } from './legal.page';
       </section>
 
       <section>
-        <span class="eyebrow">Qué hacemos</span>
-        <h2 class="sec">Todo el torneo en una sola herramienta</h2>
+        <span class="eyebrow">{{ 'Qué hacemos' | tr }}</span>
+        <h2 class="sec">{{ 'Todo el torneo en una sola herramienta' | tr }}</h2>
         <ul class="features">
           @for (f of features; track f.t) {
             <li><b>{{ f.t }}</b><span>{{ f.d }}</span></li>
@@ -58,36 +60,36 @@ import { FillComponent } from './legal.page';
 
       <section class="split">
         <div>
-          <span class="eyebrow">Manuales</span>
-          <h2 class="sec">Recursos para clubes</h2>
-          <p class="muted">Guía paso a paso para organizar un torneo con {{ L.brand }}: crear el club y el torneo, inscribir parejas, generar los cuadros, gestionar el día de juego y publicar resultados.</p>
+          <span class="eyebrow">{{ 'Manuales' | tr }}</span>
+          <h2 class="sec">{{ 'Recursos para clubes' | tr }}</h2>
+          <p class="muted">{{ 'Guía paso a paso para organizar un torneo con {b}: crear el club y el torneo, inscribir parejas, generar los cuadros, gestionar el día de juego y publicar resultados.' | tr: { b: L.brand } }}</p>
         </div>
         <a class="doc" href="docs/MatchZone-Manual-del-club.pdf" target="_blank" rel="noopener" download>
           <span class="ico" aria-hidden="true">PDF</span>
-          <span><b>Manual del club</b><small>Guía completa · PDF</small></span>
+          <span><b>{{ 'Manual del club' | tr }}</b><small>{{ 'Guía completa · PDF' | tr }}</small></span>
           <span class="go" aria-hidden="true">↓</span>
         </a>
       </section>
 
       <section class="split">
         <div>
-          <span class="eyebrow">Datos</span>
-          <h2 class="sec">Quién está detrás</h2>
-          <p class="muted who">{{ L.brand }} está diseñada y desarrollada por {{ L.titular }}, en Mérida.</p>
-          <p class="muted">Más información en el <a routerLink="/aviso-legal">aviso legal</a>, la <a routerLink="/privacidad">política de privacidad</a> y las <a routerLink="/condiciones">condiciones de uso</a>.</p>
+          <span class="eyebrow">{{ 'Datos' | tr }}</span>
+          <h2 class="sec">{{ 'Quién está detrás' | tr }}</h2>
+          <p class="muted who">{{ '{b} está diseñada y desarrollada por {t}, en Mérida.' | tr: { b: L.brand, t: L.titular } }}</p>
+          <p class="muted">{{ 'Más información en el' | tr }} <a routerLink="/aviso-legal">{{ 'aviso legal' | tr }}</a>, {{ 'la' | tr }} <a routerLink="/privacidad">{{ 'política de privacidad' | tr }}</a> {{ 'y las' | tr }} <a routerLink="/condiciones">{{ 'condiciones de uso' | tr }}</a>.</p>
         </div>
         <dl class="facts">
-          <dt>Desarrollador</dt><dd><mp-fill [v]="L.titular" /></dd>
-          <dt>Ubicación</dt><dd><mp-fill [v]="L.address" /></dd>
-          <dt>Contacto</dt><dd>@if (pending(L.email)) { <mp-fill [v]="L.email" /> } @else { <a [href]="'mailto:' + L.email">{{ L.email }}</a> }</dd>
+          <dt>{{ 'Desarrollador' | tr }}</dt><dd><mp-fill [v]="L.titular" /></dd>
+          <dt>{{ 'Ubicación' | tr }}</dt><dd><mp-fill [v]="L.address" /></dd>
+          <dt>{{ 'Contacto' | tr }}</dt><dd>@if (pending(L.email)) { <mp-fill [v]="L.email" /> } @else { <a [href]="'mailto:' + L.email">{{ L.email }}</a> }</dd>
         </dl>
       </section>
 
       <section class="cta">
-        <h2>¿Organizas torneos en tu club?</h2>
+        <h2>{{ '¿Organizas torneos en tu club?' | tr }}</h2>
         <div class="row">
-          <a class="btn ball" [routerLink]="supa.loggedIn() ? '/panel' : '/registro'">Organizar un torneo</a>
-          <a class="btn ghost" routerLink="/contacto">Contactar</a>
+          <a class="btn ball" [routerLink]="supa.loggedIn() ? '/panel' : '/registro'">{{ 'Organizar un torneo' | tr }}</a>
+          <a class="btn ghost" routerLink="/contacto">{{ 'Contactar' | tr }}</a>
         </div>
       </section>
     </div>
@@ -148,22 +150,22 @@ export class AboutPage {
   readonly supa = inject(SupabaseService);
 
   readonly values = [
-    { t: 'El jugador primero', d: 'Respetamos la disponibilidad de cada pareja: el horario se adapta a las personas, no al revés.' },
-    { t: 'Sencillez', d: 'Lo complicado lo resuelve la herramienta; el club solo tiene que tomar las decisiones importantes.' },
-    { t: 'Transparencia', d: 'Cuadros, horarios y resultados públicos y al día, para que nadie tenga que preguntar.' },
-    { t: 'Cercanía', d: 'Construimos MatchZone junto a los clubes, a partir de torneos reales y de lo que necesitan en pista.' },
-    { t: 'Privacidad', d: 'Tratamos los datos de los jugadores con cuidado y conforme al RGPD: solo lo necesario.' },
-    { t: 'Mejora continua', d: 'Cada torneo nos enseña algo y la herramienta mejora con cada temporada.' },
+    { t: tr('El jugador primero'), d: tr('Respetamos la disponibilidad de cada pareja: el horario se adapta a las personas, no al revés.') },
+    { t: tr('Sencillez'), d: tr('Lo complicado lo resuelve la herramienta; el club solo tiene que tomar las decisiones importantes.') },
+    { t: tr('Transparencia'), d: tr('Cuadros, horarios y resultados públicos y al día, para que nadie tenga que preguntar.') },
+    { t: tr('Cercanía'), d: tr('Construimos MatchZone junto a los clubes, a partir de torneos reales y de lo que necesitan en pista.') },
+    { t: tr('Privacidad'), d: tr('Tratamos los datos de los jugadores con cuidado y conforme al RGPD: solo lo necesario.') },
+    { t: tr('Mejora continua'), d: tr('Cada torneo nos enseña algo y la herramienta mejora con cada temporada.') },
   ];
 
   readonly features = [
-    { t: 'Inscripciones', d: 'Por enlace público o desde el club, con las restricciones horarias de cada pareja.' },
-    { t: 'Cuadros automáticos', d: 'Eliminatoria, consolación, cuadros A/B y liguillas, generados en segundos.' },
-    { t: 'Horarios que respetan a los jugadores', d: 'Reparto por días, horas y pistas sin pisar la disponibilidad de nadie.' },
-    { t: 'Panel de control', d: 'Pistas libres u ocupadas y los siguientes partidos, para el día del torneo.' },
-    { t: 'Resultados en directo', d: 'Página pública del torneo con los partidos en juego y los resultados al momento.' },
-    { t: 'Carteles y cuadro de honor', d: 'PDF e imagen con los patrocinadores, listos para colgar o compartir.' },
-    { t: 'Pagos de inscripción', d: 'Control de quién ha pagado, con aviso antes de empezar cada partido.' },
-    { t: 'Exportación', d: 'Copia completa del torneo y listados para Excel.' },
+    { t: tr('Inscripciones'), d: tr('Por enlace público o desde el club, con las restricciones horarias de cada pareja.') },
+    { t: tr('Cuadros automáticos'), d: tr('Eliminatoria, consolación, cuadros A/B y liguillas, generados en segundos.') },
+    { t: tr('Horarios que respetan a los jugadores'), d: tr('Reparto por días, horas y pistas sin pisar la disponibilidad de nadie.') },
+    { t: tr('Panel de control'), d: tr('Pistas libres u ocupadas y los siguientes partidos, para el día del torneo.') },
+    { t: tr('Resultados en directo'), d: tr('Página pública del torneo con los partidos en juego y los resultados al momento.') },
+    { t: tr('Carteles y cuadro de honor'), d: tr('PDF e imagen con los patrocinadores, listos para colgar o compartir.') },
+    { t: tr('Pagos de inscripción'), d: tr('Control de quién ha pagado, con aviso antes de empezar cada partido.') },
+    { t: tr('Exportación'), d: tr('Copia completa del torneo y listados para Excel.') },
   ];
 }

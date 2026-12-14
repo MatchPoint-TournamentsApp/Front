@@ -1,6 +1,8 @@
 import { Component, booleanAttribute, forwardRef, input, signal } from '@angular/core';
 import { AbstractControl, ControlValueAccessor, NG_VALIDATORS, NG_VALUE_ACCESSOR, ValidationErrors, Validator } from '@angular/forms';
 import { joinPhone, PHONE_PREFIXES, phoneError, splitPhone } from '../core/validation';
+import { TrPipe } from '../core/tr.pipe';
+import { tr } from '../core/i18n';
 
 /**
  * Teléfono con prefijo internacional. Valor con [(ngModel)]: "+34 612345678" ('' si está vacío).
@@ -8,18 +10,19 @@ import { joinPhone, PHONE_PREFIXES, phoneError, splitPhone } from '../core/valid
  */
 @Component({
   selector: 'mp-phone-input',
+  imports: [TrPipe],
   providers: [
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => PhoneInputComponent), multi: true },
     { provide: NG_VALIDATORS, useExisting: forwardRef(() => PhoneInputComponent), multi: true },
   ],
   template: `
     <div class="control">
-      <select (change)="setPrefix($any($event.target).value)" (blur)="touched()" [disabled]="disabled()" aria-label="Prefijo del país">
+      <select (change)="setPrefix($any($event.target).value)" (blur)="touched()" [disabled]="disabled()" [attr.aria-label]="'Prefijo del país' | tr">
         @for (p of prefixes; track p.code) { <option [value]="p.code" [selected]="p.code === prefix()" [title]="p.country">{{ p.iso }} {{ p.code }}</option> }
         @if (!known()) { <option [value]="prefix()" selected>{{ prefix() }}</option> }
       </select>
       <input type="tel" inputmode="tel" autocomplete="tel-national" [value]="number()" [required]="required()"
-        [attr.aria-label]="label()" [placeholder]="prefix() === '+34' ? '612 34 56 78' : 'Número'" [disabled]="disabled()"
+        [attr.aria-label]="label()" [placeholder]="prefix() === '+34' ? '612 34 56 78' : ('Número' | tr)" [disabled]="disabled()"
         (input)="setNumber($any($event.target).value)" (blur)="touched()">
     </div>
   `,
@@ -32,7 +35,7 @@ import { joinPhone, PHONE_PREFIXES, phoneError, splitPhone } from '../core/valid
 })
 export class PhoneInputComponent implements ControlValueAccessor, Validator {
   required = input(false, { transform: booleanAttribute });
-  label = input('Teléfono');
+  label = input(tr('Teléfono'));
   prefixes = PHONE_PREFIXES;
   prefix = signal('+34');
   number = signal('');

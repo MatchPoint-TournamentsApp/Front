@@ -2,6 +2,7 @@ import { Component, Directive, ElementRef, OnDestroy, OnInit, inject, input, out
 import { Sponsor } from '../core/models';
 import { AssetPipe } from '../core/asset-url';
 import { StatsService } from '../core/stats.service';
+import { TrPipe } from '../core/tr.pipe';
 
 /** Tiempo que un logo tiene que estar en pantalla (al menos a la mitad) para contar como visto. */
 const SEEN_MS = 1000;
@@ -36,11 +37,11 @@ export class SeenDirective implements OnInit, OnDestroy {
 
 @Component({
   selector: 'mp-sponsor-strip',
-  imports: [AssetPipe, SeenDirective],
+  imports: [TrPipe, AssetPipe, SeenDirective],
   template: `
     @if (sponsors().length) {
       <section class="strip">
-        <span class="eyebrow">Con el apoyo de</span>
+        <span class="eyebrow">{{ 'Con el apoyo de' | tr }}</span>
         <div class="logos">
           @for (s of sponsors(); track s.id) {
             <a [href]="s.website || null" target="_blank" rel="noopener" [class.main]="s.tier === 'PRINCIPAL'" [title]="s.name"

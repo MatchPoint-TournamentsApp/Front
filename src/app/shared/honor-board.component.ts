@@ -2,17 +2,19 @@ import { Component, computed, input } from '@angular/core';
 import { Board, CategoryBoard } from '../core/models';
 import { categoryColor } from '../core/format';
 import { Podium, podium } from './honor';
+import { TrPipe } from '../core/tr.pipe';
 
 interface Row { cb: CategoryBoard; p: Podium; fem: boolean; }
 
 /** Cuadro de honor: campeones, subcampeones y tercer puesto (o campeones de consolación) de cada categoría. */
 @Component({
   selector: 'mp-honor-board',
+  imports: [TrPipe],
   template: `
     @if (!rows().length) {
       <div class="empty-honor">
-        <h3>Cuadro de honor</h3>
-        <p>Aparecerá aquí cuando se jueguen las finales.</p>
+        <h3>{{ 'Cuadro de honor' | tr }}</h3>
+        <p>{{ 'Aparecerá aquí cuando se jueguen las finales.' | tr }}</p>
       </div>
     } @else {
       <div class="list">
@@ -22,18 +24,18 @@ interface Row { cb: CategoryBoard; p: Podium; fem: boolean; }
             <div class="podium">
               <div class="place first">
                 <span class="medal">1</span>
-                <div><small>{{ r.fem ? 'Campeonas' : 'Campeones' }}</small><b>{{ r.p.first ?? 'Por decidir' }}</b></div>
+                <div><small>{{ (r.fem ? 'Campeonas' : 'Campeones') | tr }}</small><b>{{ r.p.first ?? ('Por decidir' | tr) }}</b></div>
               </div>
               <div class="place second">
                 <span class="medal">2</span>
-                <div><small>{{ r.fem ? 'Subcampeonas' : 'Subcampeones' }}</small><b>{{ r.p.second ?? 'Por decidir' }}</b></div>
+                <div><small>{{ (r.fem ? 'Subcampeonas' : 'Subcampeones') | tr }}</small><b>{{ r.p.second ?? ('Por decidir' | tr) }}</b></div>
               </div>
               @if (r.p.consolation || r.p.third) {
                 <div class="place third">
                   <span class="medal">3</span>
                   <div>
-                    <small>{{ r.p.consolation ? (r.fem ? 'Campeonas de consolación' : 'Campeones de consolación') : '3.er puesto' }}</small>
-                    <b>{{ r.p.third ?? 'Por decidir' }}</b>
+                    <small>{{ (r.p.consolation ? (r.fem ? 'Campeonas de consolación' : 'Campeones de consolación') : '3.er puesto') | tr }}</small>
+                    <b>{{ r.p.third ?? ('Por decidir' | tr) }}</b>
                   </div>
                 </div>
               }

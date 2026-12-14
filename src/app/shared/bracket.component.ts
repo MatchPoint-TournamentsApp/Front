@@ -1,6 +1,8 @@
 import { Component, computed, input, output } from '@angular/core';
 import { BoardPair, CategoryBoard, MatchView } from '../core/models';
 import { MatchCardComponent } from './match-card.component';
+import { TrPipe } from '../core/tr.pipe';
+import { tr } from '../core/i18n';
 
 const W = 214;   // ancho tarjeta
 const H = 68;    // alto tarjeta
@@ -24,11 +26,11 @@ interface DrawLayout {
  */
 @Component({
   selector: 'mp-bracket',
-  imports: [MatchCardComponent],
+  imports: [TrPipe, MatchCardComponent],
   template: `
     @for (d of draws(); track d.label) {
       <section class="draw">
-        @if (d.label) { <h3 class="draw-title">Cuadro {{ d.label }}</h3> }
+        @if (d.label) { <h3 class="draw-title">{{ 'Cuadro {x}' | tr: { x: d.label } }}</h3> }
         <div class="canvas" [style.width.px]="d.width" [style.height.px]="d.height + 34">
           @for (c of d.columns; track c.x) {
             <div class="col-title" [class.cons]="c.side === 'cons'" [class.start]="c.side === 'start'" [style.left.px]="c.x">{{ c.title }}</div>
@@ -49,7 +51,7 @@ interface DrawLayout {
           <div class="final">
             <h4>{{ f.roundName }}</h4>
             <div class="slot"><mp-match-card [m]="f" [pairs]="pairs()" [admin]="admin()" (click)="open(f)" /></div>
-            @if (champion(f); as c) { <div class="champ">Campeones: <b>{{ c }}</b></div> }
+            @if (champion(f); as c) { <div class="champ">{{ 'Campeones:' | tr }} <b>{{ c }}</b></div> }
           </div>
         }
       </section>
@@ -142,7 +144,7 @@ function layout(ms: MatchView[], label?: string): DrawLayout {
   for (let c = minCol; c <= maxCol; c++) {
     const first = cards.find(p => p.col === c && !(p.m.status === 'BYE' && p.m.round === 1)) ?? cards.find(p => p.col === c);
     if (!first) continue;
-    const title = c === 0 ? 'Primera ronda' : (first.m.roundName ?? '');
+    const title = c === 0 ? tr('Primera ronda') : (first.m.roundName ?? '');
     columns.push({ x: xOf(c), title, side: c === 0 ? 'start' : c < 0 ? 'cons' : 'main' });
   }
   return { label, width: (maxCol - minCol + 1) * (W + GAP) - GAP, height: r1 * UNIT, cards, paths, columns };

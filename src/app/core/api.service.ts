@@ -3,17 +3,20 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom, Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import * as M from './models';
+import { localizeBack } from './back-labels';
+import { tr } from './i18n';
 
-/** Cliente de la API de MatchZone. Todas las llamadas devuelven promesas con errores en español. */
+/** Cliente de la API de MatchZone. Todas las llamadas devuelven promesas con errores legibles (los del Back, en español). */
 @Injectable({ providedIn: 'root' })
 export class ApiService {
   private http = inject(HttpClient);
   private base = environment.apiUrl;
 
   private run<T>(o: Observable<T>): Promise<T> {
-    return firstValueFrom(o).catch((e: HttpErrorResponse) => {
+    return firstValueFrom(o).then(localizeBack).catch((e: HttpErrorResponse) => {
+      if (!(e instanceof HttpErrorResponse)) throw e;
       const msg = e.error?.message
-        ?? (e.status === 0 ? 'No se puede conectar con el servidor de MatchZone' : `Error ${e.status}`);
+        ?? (e.status === 0 ? tr('No se puede conectar con el servidor de MatchZone') : tr('Error {s}', { s: e.status }));
       throw new Error(msg);
     });
   }

@@ -3,6 +3,7 @@ import { Component, computed, input, output, signal } from '@angular/core';
 import { Board, BoardPair, MatchView } from '../core/models';
 import { categoryColor, dayName, hhmm, shortDate } from '../core/format';
 import { dayMinute, isLate } from '../core/playtime';
+import { TrPipe } from '../core/tr.pipe';
 
 interface Item { m: MatchView; cat: string; color: string; p1: string; p2: string; }
 
@@ -15,14 +16,14 @@ interface Item { m: MatchView; cat: string; color: string; p1: string; p2: strin
   template: `
     @if (live().length) {
       <div class="now">
-        <span class="live">En juego ahora</span>
+        <span class="live">{{ 'En juego ahora' | tr }}</span>
         <div class="list">
           @for (it of live(); track it.m.id) { <ng-container [ngTemplateOutlet]="card" [ngTemplateOutletContext]="{ $implicit: it }" /> }
         </div>
       </div>
     }
     @if (!days().length) {
-      <div class="empty"><h3>Aún no hay horarios</h3><p>Aparecerán aquí cuando se generen los cuadros.</p></div>
+      <div class="empty"><h3>{{ 'Aún no hay horarios' | tr }}</h3><p>{{ 'Aparecerán aquí cuando se generen los cuadros.' | tr }}</p></div>
     } @else {
       <div class="seg">
         @for (d of days(); track d) {
@@ -33,7 +34,7 @@ interface Item { m: MatchView; cat: string; color: string; p1: string; p2: strin
         @for (t of times(); track t) {
           @let row = at(t);
           <div class="hour">
-            <div class="time num">{{ t }}@if (late(t)) { <span class="late">madrugada</span> }<span class="count" [class.over]="row.length > courts()">{{ row.length }}/{{ courts() }}</span></div>
+            <div class="time num">{{ t }}@if (late(t)) { <span class="late">{{ 'madrugada' | tr }}</span> }<span class="count" [class.over]="row.length > courts()">{{ row.length }}/{{ courts() }}</span></div>
             <div class="list">
               @for (it of row; track it.m.id) { <ng-container [ngTemplateOutlet]="card" [ngTemplateOutletContext]="{ $implicit: it }" /> }
             </div>
@@ -42,7 +43,7 @@ interface Item { m: MatchView; cat: string; color: string; p1: string; p2: strin
       </div>
       @if (unscheduled().length && admin()) {
         <div class="notice warn" style="margin-top:14px">
-          {{ unscheduled().length }} partidos sin horario. Pulsa sobre uno en el cuadro para darle día y hora, o amplía el horario y reprograma.
+          {{ '{n} partidos sin horario. Pulsa sobre uno en el cuadro para darle día y hora, o amplía el horario y reprograma.' | tr: { n: unscheduled().length } }}
         </div>
       }
     }
@@ -51,7 +52,7 @@ interface Item { m: MatchView; cat: string; color: string; p1: string; p2: strin
       <button class="item" [class.done]="it.m.status === 'PLAYED' || it.m.status === 'WALKOVER'" [class.warn]="admin() && !!it.m.warning"
               [class.is-live]="it.m.live" [style.border-left-color]="it.color" [disabled]="!admin()" (click)="matchClick.emit(it.m)">
         <span class="top">
-          <span class="cat" [style.color]="it.color">{{ it.cat }} <b>P{{ it.m.number }}</b></span>
+          <span class="cat" [style.color]="it.color">{{ it.cat }} <b>{{ 'P{n}' | tr: { n: it.m.number } }}</b></span>
           @if (it.m.live) { <span class="live">{{ it.m.courtName }}</span> }
           @else if (it.m.courtName) { <span class="court">{{ it.m.courtName }}</span> }
         </span>
@@ -62,7 +63,7 @@ interface Item { m: MatchView; cat: string; color: string; p1: string; p2: strin
       </button>
     </ng-template>
   `,
-  imports: [NgTemplateOutlet],
+  imports: [TrPipe, NgTemplateOutlet],
   styles: [`
     :host { display: block; }
     .now { margin-bottom: 18px; padding: 14px; border: 1px solid #f1cdc5; border-left: 3px solid var(--live); border-radius: var(--r-lg); background: #fff; }

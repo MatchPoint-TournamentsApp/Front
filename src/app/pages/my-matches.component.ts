@@ -3,30 +3,32 @@ import { FormsModule } from '@angular/forms';
 import { Board, MatchView } from '../core/models';
 import { categoryColor, dayName, hhmm, shortDate } from '../core/format';
 import { isLate, playKey } from '../core/playtime';
+import { TrPipe } from '../core/tr.pipe';
+import { tr } from '../core/i18n';
 
 interface Row { m: MatchView; cat: string; color: string; me: string; rival: string; }
 
 /** Buscador para jugadores: escribe tu apellido y ve tus partidos, rivales, pista y hora. */
 @Component({
   selector: 'mp-my-matches',
-  imports: [FormsModule],
+  imports: [TrPipe, FormsModule],
   template: `
     <div class="box">
-      <label class="field"><span>Busca tus partidos</span>
-        <input type="search" placeholder="Escribe tu apellido" [ngModel]="q()" (ngModelChange)="q.set($event)" autocomplete="off"></label>
+      <label class="field"><span>{{ 'Busca tus partidos' | tr }}</span>
+        <input type="search" [placeholder]="'Escribe tu apellido' | tr" [ngModel]="q()" (ngModelChange)="q.set($event)" autocomplete="off"></label>
       @if (q().trim().length >= 3) {
         @for (r of rows(); track r.m.id) {
           <div class="row-m" [style.border-left-color]="r.color">
             <div class="when">
-              @if (r.m.playDate) { <b>{{ day(r.m) }}</b> <span class="num">{{ time(r.m) }}</span> } @else { <span class="muted">Sin horario</span> }
-              @if (r.m.live) { <span class="live">En juego · {{ r.m.courtName }}</span> }
+              @if (r.m.playDate) { <b>{{ day(r.m) }}</b> <span class="num">{{ time(r.m) }}</span> } @else { <span class="muted">{{ 'Sin horario' | tr }}</span> }
+              @if (r.m.live) { <span class="live">{{ 'En juego' | tr }} · {{ r.m.courtName }}</span> }
               @else if (r.m.courtName) { <span class="court" [class.center]="r.m.courtFeatured">{{ r.m.courtName }}</span> }
               @if (r.m.note) { <span class="mnote"><span>{{ r.m.note }}</span></span> }
             </div>
-            <div class="who"><span class="muted small">{{ r.cat }}, {{ r.m.roundName }}</span><br>{{ r.me }} <span class="muted">contra</span> {{ r.rival }}</div>
+            <div class="who"><span class="muted small">{{ r.cat }}, {{ r.m.roundName }}</span><br>{{ r.me }} <span class="muted">{{ 'contra' | tr }}</span> {{ r.rival }}</div>
             @if (r.m.score?.length) { <div class="res num">{{ score(r.m) }}</div> }
           </div>
-        } @empty { <p class="small muted" style="margin:8px 0 0">No hay partidos con ese nombre.</p> }
+        } @empty { <p class="small muted" style="margin:8px 0 0">{{ 'No hay partidos con ese nombre.' | tr }}</p> }
       }
     </div>
   `,
@@ -57,7 +59,7 @@ export class MyMatchesComponent {
         if (!side) continue;
         const me = side === 1 ? m.slot1 : m.slot2, other = side === 1 ? m.slot2 : m.slot1;
         out.push({ m, cat: cb.category.name, color: categoryColor(cb.category), me: names.get(me.pairId!) ?? '',
-          rival: other.pairId ? names.get(other.pairId) ?? '' : other.placeholder ?? 'Por decidir' });
+          rival: other.pairId ? names.get(other.pairId) ?? '' : other.placeholder ?? tr('Por decidir') });
       }
     }
     // por día de juego y hora: la madrugada de un día que cruza medianoche va al final de su día

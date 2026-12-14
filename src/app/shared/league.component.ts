@@ -2,13 +2,15 @@ import { Component, computed, input, output } from '@angular/core';
 import { BoardPair, CategoryBoard, MatchView } from '../core/models';
 import { dayName, hhmm } from '../core/format';
 import { MatchCardComponent } from './match-card.component';
+import { TrPipe } from '../core/tr.pipe';
+import { tr } from '../core/i18n';
 
 interface Group { label: string; pairs: BoardPair[]; cells: Map<string, MatchView>; }
 
 /** Liguilla: tabla de cruces (como el cartel) + clasificación + finales si hay dos grupos. */
 @Component({
   selector: 'mp-league',
-  imports: [MatchCardComponent],
+  imports: [TrPipe, MatchCardComponent],
   template: `
     <div class="groups" [class.two]="groups().length > 1">
       @for (g of groups(); track g.label) {
@@ -18,7 +20,7 @@ interface Group { label: string; pairs: BoardPair[]; cells: Map<string, MatchVie
             <table class="cross">
               <thead>
                 <tr>
-                  <th class="corner">{{ groups().length > 1 ? 'Grupo ' + g.label : '' }}</th>
+                  <th class="corner">{{ groups().length > 1 ? ('Grupo {g}' | tr: { g: g.label }) : '' }}</th>
                   @for (p of g.pairs; track p.id) { <th>{{ p.player1 }} -<br>{{ p.player2 }}</th> }
                 </tr>
               </thead>
@@ -36,11 +38,11 @@ interface Group { label: string; pairs: BoardPair[]; cells: Map<string, MatchVie
                               <span class="score">{{ scoreFor(m, row.id) }}</span>
                             } @else if (m.live) {
                               @if (m.playDate) { <span class="when">{{ day(m) }} {{ time(m) }}</span> }
-                              <span class="live">En juego</span> <span class="court">{{ m.courtName }}</span>
+                              <span class="live">{{ 'En juego' | tr }}</span> <span class="court">{{ m.courtName }}</span>
                             } @else if (m.playDate) {
                               <span class="when">{{ day(m) }} {{ time(m) }}</span>
                               @if (m.courtName) { <span class="court" [class.center]="m.courtFeatured">{{ m.courtName }}</span> }
-                            } @else { <span class="muted">Sin horario</span> }
+                            } @else { <span class="muted">{{ 'Sin horario' | tr }}</span> }
                             @if (m.note) { <span class="mnote ln" [title]="m.note"><span>{{ m.note }}</span></span> }
                           }
                         </td>
@@ -53,7 +55,7 @@ interface Group { label: string; pairs: BoardPair[]; cells: Map<string, MatchVie
           </div>
           @if (standings(g.label).length) {
             <table class="standings">
-              <thead><tr><th>#</th><th>Pareja</th><th title="Jugados">PJ</th><th title="Ganados">PG</th><th title="Perdidos">PP</th><th title="Sets">Sets</th><th title="Juegos a favor">JF</th><th title="Juegos en contra">JC</th></tr></thead>
+              <thead><tr><th>#</th><th>{{ 'Pareja' | tr }}</th><th [title]="'Jugados' | tr">{{ 'PJ' | tr }}</th><th [title]="'Ganados' | tr">{{ 'PG' | tr }}</th><th [title]="'Perdidos' | tr">{{ 'PP' | tr }}</th><th [title]="'Sets' | tr">{{ 'Sets' | tr }}</th><th [title]="'Juegos a favor' | tr">{{ 'JF' | tr }}</th><th [title]="'Juegos en contra' | tr">{{ 'JC' | tr }}</th></tr></thead>
               <tbody>
                 @for (s of standings(g.label); track s.pairId; let i = $index) {
                   <tr [class.lead]="i === 0 && s.played > 0">
@@ -79,7 +81,7 @@ interface Group { label: string; pairs: BoardPair[]; cells: Map<string, MatchVie
         }
       </section>
     }
-    <p class="tiny muted rule">Clasificación: victorias; en caso de empate, menos juegos en contra y después el enfrentamiento directo. El super tie-break cuenta como un juego.</p>
+    <p class="tiny muted rule">{{ 'Clasificación: victorias; en caso de empate, menos juegos en contra y después el enfrentamiento directo. El super tie-break cuenta como un juego.' | tr }}</p>
   `,
   styles: [`
     :host { display: block; }
@@ -150,7 +152,7 @@ export class LeagueComponent {
 
   /** Resultado visto desde la pareja de la fila. */
   scoreFor(m: MatchView, rowPair: string) {
-    if (m.status === 'WALKOVER') return m.winnerPairId === rowPair ? 'Gana W.O.' : 'Pierde W.O.';
+    if (m.status === 'WALKOVER') return m.winnerPairId === rowPair ? tr('Gana W.O.') : tr('Pierde W.O.');
     const flip = m.slot1.pairId !== rowPair;
     return (m.score ?? []).map(s => flip ? `${s[1]}-${s[0]}` : `${s[0]}-${s[1]}`).join(' ');
   }

@@ -17,6 +17,12 @@ function keysInCode(): Map<string, string> {
       for (const m of s.matchAll(/\btr\(\s*"((?:[^"\\]|\\.)*)"/g)) found.set(unq(m[1]), p);
       for (const m of s.matchAll(/'((?:[^'\\]|\\.)*)'\s*\|\s*tr\b/g)) found.set(unq(m[1]), p);
       for (const m of s.matchAll(/"((?:[^"\\]|\\.)*)"\s*\|\s*tr\b/g)) found.set(unq(m[1]), p);
+      // (cond ? 'a' : 'b') | tr: los textos tras ? y : dentro del paréntesis
+      for (const m of s.matchAll(/\)\s*\|\s*tr\b/g)) {
+        let depth = 0, i = m.index!;
+        for (; i >= 0; i--) { if (s[i] === ')') depth++; else if (s[i] === '(' && --depth === 0) break; }
+        for (const q of s.slice(i, m.index!).matchAll(/[?:]\s*'((?:[^'\\]|\\.)*)'/g)) found.set(unq(q[1]), p);
+      }
     }
   };
   walk(join(process.cwd(), 'src', 'app'));

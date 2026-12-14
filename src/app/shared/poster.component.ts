@@ -7,6 +7,8 @@ import { HonorBoardComponent } from './honor-board.component';
 import { LogoComponent } from './logo.component';
 import { exportToPdf, exportToPng } from './pdf';
 import { AssetPipe } from '../core/asset-url';
+import { TrPipe } from '../core/tr.pipe';
+import { tr } from '../core/i18n';
 
 /**
  * Cartel imprimible de una categoría o del cuadro de honor (sin categoría), como los que se cuelgan
@@ -15,23 +17,23 @@ import { AssetPipe } from '../core/asset-url';
  */
 @Component({
   selector: 'mp-poster',
-  imports: [AssetPipe, CategoryBoardComponent, HonorBoardComponent, LogoComponent],
+  imports: [TrPipe, AssetPipe, CategoryBoardComponent, HonorBoardComponent, LogoComponent],
   template: `
     <div class="backdrop" (click)="closed.emit()">
       <div class="modal wide" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="poster-title">
         <div class="modal-head">
-          <h3 id="poster-title">{{ kind() === 'png' ? 'Descargar imagen' : 'Descargar PDF' }}</h3>
+          <h3 id="poster-title">{{ (kind() === 'png' ? 'Descargar imagen' : 'Descargar PDF') | tr }}</h3>
           <div class="row">
             @if (kind() === 'pdf') {
               <div class="seg">
                 <button [class.on]="size() === 'a4'" (click)="size.set('a4')">A4</button>
                 <button [class.on]="size() === 'a3'" (click)="size.set('a3')">A3</button>
               </div>
-              <button class="btn" (click)="download('pdf')" [disabled]="busy()">{{ busy() ? 'Generando…' : 'Descargar PDF' }}</button>
+              <button class="btn" (click)="download('pdf')" [disabled]="busy()">{{ (busy() ? 'Generando…' : 'Descargar PDF') | tr }}</button>
             } @else {
-              <button class="btn" (click)="download('png')" [disabled]="busy()">{{ busy() ? 'Generando…' : 'Descargar PNG' }}</button>
+              <button class="btn" (click)="download('png')" [disabled]="busy()">{{ (busy() ? 'Generando…' : 'Descargar PNG') | tr }}</button>
             }
-            <button class="icon-btn" (click)="closed.emit()" aria-label="Cerrar">✕</button>
+            <button class="icon-btn" (click)="closed.emit()" [attr.aria-label]="'Cerrar' | tr">✕</button>
           </div>
         </div>
         <div class="preview">
@@ -42,7 +44,7 @@ import { AssetPipe } from '../core/asset-url';
                 @else { <mp-logo [size]="64" [wordmark]="false" /> }
               </div>
               <div class="title">
-                <h1>{{ category()?.category?.name ?? 'Cuadro de honor' }}</h1>
+                <h1>{{ category()?.category?.name ?? ('Cuadro de honor' | tr) }}</h1>
                 <span class="accent"></span>
                 <div class="sub">{{ board().tournament.name }} <span>{{ dates() }}</span> <span>{{ board().club.name }}</span></div>
               </div>
@@ -62,7 +64,7 @@ import { AssetPipe } from '../core/asset-url';
             </main>
             @if (collaborators().length) {
               <section class="collab">
-                <span class="label">Colaboradores</span>
+                <span class="label">{{ 'Colaboradores' | tr }}</span>
                 <div class="logos">
                   @for (s of collaborators(); track s.id) {
                     @if (s.logoUrl) { <img [src]="s.logoUrl | asset" crossorigin="anonymous" [alt]="s.name"> }
@@ -73,8 +75,8 @@ import { AssetPipe } from '../core/asset-url';
             }
             <footer>
               <div class="rules">
-                @if (category()) { Todos los partidos se jugarán a {{ board().tournament.scoringFormat }} }
-                @else { Enhorabuena a todas las parejas participantes }
+                @if (category()) { {{ 'Todos los partidos se jugarán a {f}' | tr: { f: board().tournament.scoringFormat } }} }
+                @else { {{ 'Enhorabuena a todas las parejas participantes' | tr }} }
               </div>
               <div class="watermark"><mp-logo [size]="30" /></div>
             </footer>
@@ -140,7 +142,9 @@ export class PosterComponent {
       if (kind === 'pdf') await exportToPdf(el, `${name}.pdf`, this.size());
       else await exportToPng(el, `${name}.png`);
     } catch (e) {
-      this.toast.error(`No se pudo generar ${kind === 'pdf' ? 'el PDF' : 'la imagen'}. Si usas logos externos, súbelos de nuevo desde MatchZone.`);
+      this.toast.error(kind === 'pdf'
+        ? tr('No se pudo generar el PDF. Si usas logos externos, súbelos de nuevo desde MatchZone.')
+        : tr('No se pudo generar la imagen. Si usas logos externos, súbelos de nuevo desde MatchZone.'));
       console.error(e);
     } finally { this.busy.set(false); }
   }

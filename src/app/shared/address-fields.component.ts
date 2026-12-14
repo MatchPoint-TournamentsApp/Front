@@ -2,6 +2,8 @@ import { Component, DestroyRef, ElementRef, booleanAttribute, inject, input, mod
 import { ControlContainer, FormsModule } from '@angular/forms';
 import { GeoService, Municipality } from '../core/geo.service';
 import { FieldErrorComponent, PostalCodeValidatorDirective } from './forms';
+import { TrPipe } from '../core/tr.pipe';
+import { tr } from '../core/i18n';
 
 /**
  * Municipio con autocompletado (España) que rellena localidad, provincia y código postal.
@@ -10,17 +12,17 @@ import { FieldErrorComponent, PostalCodeValidatorDirective } from './forms';
  */
 @Component({
   selector: 'mp-address-fields',
-  imports: [FormsModule, FieldErrorComponent, PostalCodeValidatorDirective],
+  imports: [TrPipe, FormsModule, FieldErrorComponent, PostalCodeValidatorDirective],
   viewProviders: [{ provide: ControlContainer, useFactory: () => inject(ControlContainer, { skipSelf: true }) }],
   template: `
     <div class="grid">
       <div class="field muni" [class.req]="required()">
-        <span id="mp-muni-label">Municipio</span>
+        <span id="mp-muni-label">{{ 'Municipio' | tr }}</span>
         <div class="combo">
           <input #muni name="city" [ngModel]="city()" (ngModelChange)="onType($event)" #cityRef="ngModel" [required]="required()"
             autocomplete="off" role="combobox" aria-labelledby="mp-muni-label" aria-autocomplete="list" [attr.aria-expanded]="open()"
             aria-controls="mp-muni-list" [attr.aria-activedescendant]="open() && active() >= 0 ? 'mp-muni-' + active() : null"
-            placeholder="Empieza a escribir: Almendralejo, Cáceres…"
+            [placeholder]="'Empieza a escribir: Almendralejo, Cáceres…' | tr"
             (keydown)="onKey($event)" (focus)="open.set(results().length > 0)" (blur)="close()">
           @if (loading()) { <span class="spin" aria-hidden="true"></span> }
           @if (open()) {
@@ -39,17 +41,17 @@ import { FieldErrorComponent, PostalCodeValidatorDirective } from './forms';
       </div>
 
       <label class="field" [class.req]="required()">
-        <span>Provincia</span>
+        <span>{{ 'Provincia' | tr }}</span>
         <input name="province" [ngModel]="province()" (ngModelChange)="province.set($event)" #provRef="ngModel" [required]="required()" autocomplete="address-level1">
         <mp-error [control]="provRef" />
       </label>
 
       <label class="field" [class.req]="required()">
-        <span>Código postal</span>
+        <span>{{ 'Código postal' | tr }}</span>
         @if (codes().length > 1) {
           <select name="postalCode" [ngModel]="postalCode()" (ngModelChange)="postalCode.set($event)" #cpRef="ngModel"
             [mpPostalCode]="province()" [required]="required()">
-            <option value="">Elige…</option>
+            <option value="">{{ 'Elige…' | tr }}</option>
             @for (c of codes(); track c) { <option [value]="c">{{ c }}</option> }
           </select>
           <mp-error [control]="cpRef" />
@@ -118,9 +120,9 @@ export class AddressFieldsComponent {
       this.results.set(list);
       this.active.set(list.length ? 0 : -1);
       this.open.set(list.length > 0 && document.activeElement === this.input()?.nativeElement);
-      if (!list.length) this.hint.set('No encontramos ese municipio. Puedes escribir los datos a mano.');
+      if (!list.length) this.hint.set(tr('No encontramos ese municipio. Puedes escribir los datos a mano.'));
     } catch (e) {
-      if ((e as Error).name !== 'AbortError') this.hint.set('No se pudo buscar el municipio ahora. Escribe los datos a mano.');
+      if ((e as Error).name !== 'AbortError') this.hint.set(tr('No se pudo buscar el municipio ahora. Escribe los datos a mano.'));
     } finally { this.loading.set(false); }
   }
 
@@ -148,14 +150,14 @@ export class AddressFieldsComponent {
       else if (codes.length > 1) {
         this.codes.set(codes);
         if (!codes.includes(this.postalCode() ?? '')) this.postalCode.set('');
-        this.hint.set(`${m.name} tiene ${codes.length} códigos postales: elige el de la dirección.`);
+        this.hint.set(tr('{m} tiene {n} códigos postales: elige el de la dirección.', { m: m.name, n: codes.length }));
       } else {
         this.codes.set([]);
         if (!(this.postalCode() ?? '').startsWith(m.provinceCode)) this.postalCode.set('');
-        this.hint.set('No tenemos el código postal de este municipio: escríbelo a mano.');
+        this.hint.set(tr('No tenemos el código postal de este municipio: escríbelo a mano.'));
       }
     } catch {
-      this.hint.set('No se pudo obtener el código postal: escríbelo a mano.');
+      this.hint.set(tr('No se pudo obtener el código postal: escríbelo a mano.'));
     }
   }
 }

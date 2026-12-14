@@ -7,25 +7,26 @@ import { ToastService } from '../core/toast.service';
 import { FORM_KIT } from '../shared/forms';
 import { PhoneInputComponent } from '../shared/phone-input.component';
 import { UnavailabilityEditorComponent } from '../shared/unavailability-editor.component';
+import { TrPipe } from '../core/tr.pipe';
 
 /** Inscripción pública de una pareja con sus restricciones horarias. */
 @Component({
   selector: 'mp-registration-form',
-  imports: [FormsModule, RouterLink, UnavailabilityEditorComponent, PhoneInputComponent, FORM_KIT],
+  imports: [TrPipe, FormsModule, RouterLink, UnavailabilityEditorComponent, PhoneInputComponent, FORM_KIT],
   template: `
     @if (done()) {
       <div class="panel empty">
-        <h3>Inscripción enviada</h3>
-        <p>El club revisará vuestra inscripción y aparecerá en el cuadro cuando se publique.</p>
-        <button class="btn ghost" (click)="reset()">Inscribir otra pareja</button>
+        <h3>{{ 'Inscripción enviada' | tr }}</h3>
+        <p>{{ 'El club revisará vuestra inscripción y aparecerá en el cuadro cuando se publique.' | tr }}</p>
+        <button class="btn ghost" (click)="reset()">{{ 'Inscribir otra pareja' | tr }}</button>
       </div>
     } @else {
       <form class="panel stack" #form="ngForm" mpForm (ngSubmit)="send(form)" novalidate>
-        <h3>Inscribir pareja</h3>
+        <h3>{{ 'Inscribir pareja' | tr }}</h3>
         <mp-form-errors [form]="form" />
-        <label class="field"><span>Categoría</span>
+        <label class="field"><span>{{ 'Categoría' | tr }}</span>
           <select name="cat" [(ngModel)]="categoryId" #catRef="ngModel" required>
-            <option [ngValue]="null" disabled>Elige categoría</option>
+            <option [ngValue]="null" disabled>{{ 'Elige categoría' | tr }}</option>
             @for (c of open(); track c.id) { <option [ngValue]="c.id">{{ c.name }}</option> }
           </select>
           <mp-error [control]="catRef" />
@@ -33,37 +34,36 @@ import { UnavailabilityEditorComponent } from '../shared/unavailability-editor.c
         <div class="grid-2">
           @for (p of [p1, p2]; track $index; let i = $index) {
             <fieldset class="stack">
-              <legend>Jugador {{ i + 1 }}</legend>
-              <label class="field"><span>Nombre y apellidos</span><input [name]="'n' + i" [(ngModel)]="p.fullName" #nRef="ngModel" required autocomplete="off"><mp-error [control]="nRef" /></label>
-              <div class="field" [class.req]="i === 0"><span>Teléfono</span><mp-phone-input [name]="'t' + i" [(ngModel)]="p.phone" #tRef="ngModel" [required]="i === 0" [label]="'Teléfono del jugador ' + (i + 1)" /><mp-error [control]="tRef" /></div>
+              <legend>{{ 'Jugador {n}' | tr: { n: i + 1 } }}</legend>
+              <label class="field"><span>{{ 'Nombre y apellidos' | tr }}</span><input [name]="'n' + i" [(ngModel)]="p.fullName" #nRef="ngModel" required autocomplete="off"><mp-error [control]="nRef" /></label>
+              <div class="field" [class.req]="i === 0"><span>{{ 'Teléfono' | tr }}</span><mp-phone-input [name]="'t' + i" [(ngModel)]="p.phone" #tRef="ngModel" [required]="i === 0" [label]="'Teléfono del jugador {n}' | tr: { n: i + 1 }" /><mp-error [control]="tRef" /></div>
               <label class="field"><span>Email</span><input [name]="'e' + i" type="email" [(ngModel)]="p.email" #eRef="ngModel" mpEmail autocomplete="email"><mp-error [control]="eRef" /></label>
             </fieldset>
           }
         </div>
         <div class="field">
-          <span>¿Cuándo NO podéis jugar?</span>
+          <span>{{ '¿Cuándo NO podéis jugar?' | tr }}</span>
           <mp-unavailability-editor [days]="board().tournament.days" [duration]="duration()" [(items)]="unav" />
         </div>
-        <label class="field"><span>Comentarios para el organizador</span><textarea name="notes" [(ngModel)]="notes" rows="2"></textarea></label>
+        <label class="field"><span>{{ 'Comentarios para el organizador' | tr }}</span><textarea name="notes" [(ngModel)]="notes" rows="2"></textarea></label>
         @if (board().tournament.entryFee) {
-          <p class="small muted">Inscripción: {{ board().tournament.entryFee }} € por jugador@if (board().tournament.entryFeeSecond != null && board().tournament.entryFeeSecond !== board().tournament.entryFee) { ({{ board().tournament.entryFeeSecond }} € a partir de la 2.ª categoría)}@if (board().tournament.entryFeeStudent != null) {; precio especial para alumnos del club}. Se abona en el club.</p>
+          <p class="small muted">{{ 'Inscripción: {f} € por jugador' | tr: { f: board().tournament.entryFee } }}@if (board().tournament.entryFeeSecond != null && board().tournament.entryFeeSecond !== board().tournament.entryFee) { {{ '({f} € a partir de la 2.ª categoría)' | tr: { f: board().tournament.entryFeeSecond } }}}@if (board().tournament.entryFeeStudent != null) {{{ '; precio especial para alumnos del club' | tr }}}. {{ 'Se abona en el club.' | tr }}</p>
         }
         <!-- Campo trampa: invisible para personas; si llega relleno, la inscripción es de un bot -->
         <div class="hp" aria-hidden="true"><label>Web <input name="website" [(ngModel)]="website" tabindex="-1" autocomplete="off"></label></div>
 
         <div class="privacy">
           <p class="small muted">
-            <b>Protección de datos.</b> Responsable: {{ board().club.name }}, organizador del torneo. Finalidad: gestionar vuestra inscripción
-            y el torneo. Vuestros nombres aparecerán en los cuadros y horarios públicos; el teléfono y el email solo los ve el club.
-            Podéis ejercer vuestros derechos ante el club. Más información en la <a routerLink="/privacidad" target="_blank">política de privacidad</a>.
+            <b>{{ 'Protección de datos.' | tr }}</b> {{ 'Responsable: {c}, organizador del torneo. Finalidad: gestionar vuestra inscripción y el torneo. Vuestros nombres aparecerán en los cuadros y horarios públicos; el teléfono y el email solo los ve el club. Podéis ejercer vuestros derechos ante el club.' | tr: { c: board().club.name } }}
+            {{ 'Más información en la' | tr }} <a routerLink="/privacidad" target="_blank">{{ 'política de privacidad' | tr }}</a>.
           </p>
           <label class="check">
             <input type="checkbox" name="privacy" [(ngModel)]="privacy" #privRef="ngModel" required>
-            <span>He leído la política de privacidad y acepto que el club trate estos datos para gestionar el torneo. Si alguno de los jugadores es menor de 14 años, soy su padre, madre o tutor, o tengo su autorización.</span>
+            <span>{{ 'He leído la política de privacidad y acepto que el club trate estos datos para gestionar el torneo. Si alguno de los jugadores es menor de 14 años, soy su padre, madre o tutor, o tengo su autorización.' | tr }}</span>
           </label>
-          <mp-error [control]="privRef" requiredText="Para inscribiros tenéis que aceptar la política de privacidad" />
+          <mp-error [control]="privRef" [requiredText]="'Para inscribiros tenéis que aceptar la política de privacidad' | tr" />
         </div>
-        <div class="row end"><button class="btn lg" type="submit" [disabled]="busy()">Enviar inscripción</button></div>
+        <div class="row end"><button class="btn lg" type="submit" [disabled]="busy()">{{ 'Enviar inscripción' | tr }}</button></div>
       </form>
     }
   `,

@@ -1,29 +1,31 @@
 import { Component, computed, input } from '@angular/core';
 import { BoardPair, MatchView, SlotView } from '../core/models';
 import { hhmm, dayName } from '../core/format';
+import { TrPipe } from '../core/tr.pipe';
 
 /** Tarjeta de partido del cuadro: parejas, huecos de resultado a la derecha, día/hora/pista. */
 @Component({
   selector: 'mp-match-card',
+  imports: [TrPipe],
   template: `
     @let mm = m();
     @if (mm.status === 'BYE' && mm.round === 1 && (mm.stage === 'MAIN' || mm.stage === 'CONSOLATION')) {
-      <div class="bye">Exento</div>
+      <div class="bye">{{ 'Exento' | tr }}</div>
     } @else {
       <div class="card" [class.done]="decided()" [class.warn]="!!mm.warning && admin()" [class.clickable]="admin()" [class.is-live]="mm.live">
         <div class="meta">
-          <b class="num">P{{ mm.number }}</b>
-          @if (mm.status === 'BYE') { <span>Pasa directo</span> }
+          <b class="num">{{ 'P{n}' | tr: { n: mm.number } }}</b>
+          @if (mm.status === 'BYE') { <span>{{ 'Pasa directo' | tr }}</span> }
           @else if (mm.live) {
             @if (mm.playDate) { <span>{{ day() }} {{ time() }}</span> }
-            <span class="live">{{ mm.courtName || 'En juego' }}</span>
+            <span class="live">{{ mm.courtName || ('En juego' | tr) }}</span>
           }
           @else if (mm.playDate) {
             <span>{{ day() }} {{ time() }}</span>
             @if (mm.courtName) { <span class="court" [class.center]="mm.courtFeatured">{{ mm.courtName }}</span> }
-          } @else { <span class="none">Sin horario</span> }
+          } @else { <span class="none">{{ 'Sin horario' | tr }}</span> }
           @if (mm.note && mm.status !== 'BYE') { <span class="mnote mc-note" [title]="mm.note"><span>{{ mm.note }}</span></span> }
-          @if (mm.locked && admin()) { <span class="lock" title="Horario fijado a mano">●</span> }
+          @if (mm.locked && admin()) { <span class="lock" [title]="'Horario fijado a mano' | tr">●</span> }
           @if (mm.warning && admin()) { <span class="alert" [title]="mm.warning">!</span> }
         </div>
         <div class="line" [class.win]="isWinner(mm.slot1)">

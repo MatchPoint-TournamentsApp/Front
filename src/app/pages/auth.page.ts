@@ -6,27 +6,29 @@ import { ToastService } from '../core/toast.service';
 import { PASSWORD_HINT } from '../core/validation';
 import { FORM_KIT } from '../shared/forms';
 import { RevealPasswordComponent } from '../shared/reveal-password.component';
+import { TrPipe } from '../core/tr.pipe';
+import { tr } from '../core/i18n';
 
 @Component({
   selector: 'mp-auth',
-  imports: [FormsModule, RouterLink, FORM_KIT, RevealPasswordComponent],
+  imports: [TrPipe, FormsModule, RouterLink, FORM_KIT, RevealPasswordComponent],
   template: `
     <div class="wrap">
       <form class="panel" #form="ngForm" mpForm (ngSubmit)="submit(form)" novalidate>
         <img class="mark" src="brand/icon-512.png" alt="">
         @if (mode() === 'register') {
-          <h2>Crea tu cuenta</h2>
-          <p class="muted small">Con tu cuenta podrás dar de alta tu club y organizar torneos.</p>
-          <label class="field"><span>Nombre y apellidos</span><input name="name" [(ngModel)]="name" #nameRef="ngModel" required autocomplete="name"><mp-error [control]="nameRef" /></label>
+          <h2>{{ 'Crea tu cuenta' | tr }}</h2>
+          <p class="muted small">{{ 'Con tu cuenta podrás dar de alta tu club y organizar torneos.' | tr }}</p>
+          <label class="field"><span>{{ 'Nombre y apellidos' | tr }}</span><input name="name" [(ngModel)]="name" #nameRef="ngModel" required autocomplete="name"><mp-error [control]="nameRef" /></label>
         } @else if (mode() === 'reset') {
-          <h2>Recuperar contraseña</h2>
-          <p class="muted small">Te enviaremos un enlace para crear una contraseña nueva.</p>
+          <h2>{{ 'Recuperar contraseña' | tr }}</h2>
+          <p class="muted small">{{ 'Te enviaremos un enlace para crear una contraseña nueva.' | tr }}</p>
         } @else {
-          <h2>Inicia sesión</h2>
+          <h2>{{ 'Inicia sesión' | tr }}</h2>
         }
         <label class="field"><span>Email</span><input name="email" type="email" [(ngModel)]="email" #emailRef="ngModel" required mpEmail autocomplete="email"><mp-error [control]="emailRef" /></label>
         @if (mode() !== 'reset') {
-          <label class="field"><span>Contraseña</span>
+          <label class="field"><span>{{ 'Contraseña' | tr }}</span>
             <span class="pw"><input #pw name="password" type="password" [(ngModel)]="password" #passRef="ngModel" required [minlength]="mode() === 'register' ? 0 : 6" [mpNewPassword]="mode() === 'register'"
               [autocomplete]="mode() === 'register' ? 'new-password' : 'current-password'"><mp-reveal [for]="pw" /></span>
             @if (mode() === 'register') { <small>{{ hint }}</small> }
@@ -35,26 +37,26 @@ import { RevealPasswordComponent } from '../shared/reveal-password.component';
         @if (mode() === 'register') {
           <label class="check accept">
             <input type="checkbox" name="accept" [(ngModel)]="accept" #acceptRef="ngModel" required>
-            <span>Soy mayor de edad y acepto las <a routerLink="/condiciones" target="_blank">condiciones de uso</a> y la
-              <a routerLink="/privacidad" target="_blank">política de privacidad</a>.</span>
+            <span>{{ 'Soy mayor de edad y acepto las' | tr }} <a routerLink="/condiciones" target="_blank">{{ 'condiciones de uso' | tr }}</a> {{ 'y la' | tr }}
+              <a routerLink="/privacidad" target="_blank">{{ 'política de privacidad' | tr }}</a>.</span>
           </label>
-          <mp-error [control]="acceptRef" requiredText="Para crear la cuenta tienes que aceptar las condiciones y la política de privacidad" />
+          <mp-error [control]="acceptRef" [requiredText]="'Para crear la cuenta tienes que aceptar las condiciones y la política de privacidad' | tr" />
         }
         @if (info()) { <div class="notice">{{ info() }}</div> }
         <button class="btn lg ball" type="submit" [disabled]="busy()">
-          {{ mode() === 'register' ? 'Crear cuenta' : mode() === 'reset' ? 'Enviar enlace' : 'Entrar' }}
+          {{ (mode() === 'register' ? 'Crear cuenta' : mode() === 'reset' ? 'Enviar enlace' : 'Entrar') | tr }}
         </button>
         <div class="alt small">
           @if (mode() === 'login') {
-            <button type="button" class="link" (click)="mode.set('reset')">¿Has olvidado la contraseña?</button>
-            <span>¿No tienes cuenta? <a routerLink="/registro">Regístrate</a></span>
+            <button type="button" class="link" (click)="mode.set('reset')">{{ '¿Has olvidado la contraseña?' | tr }}</button>
+            <span>{{ '¿No tienes cuenta?' | tr }} <a routerLink="/registro">{{ 'Regístrate' | tr }}</a></span>
           } @else {
-            <span>¿Ya tienes cuenta? <a routerLink="/entrar" (click)="mode.set('login')">Inicia sesión</a></span>
+            <span>{{ '¿Ya tienes cuenta?' | tr }} <a routerLink="/entrar" (click)="mode.set('login')">{{ 'Inicia sesión' | tr }}</a></span>
           }
         </div>
         <div class="guest">
-          <a class="btn ghost" routerLink="/torneos">Continuar como invitado</a>
-          <span class="tiny muted">Consulta cuadros, horarios y resultados, e inscríbete en torneos sin cuenta.</span>
+          <a class="btn ghost" routerLink="/torneos">{{ 'Continuar como invitado' | tr }}</a>
+          <span class="tiny muted">{{ 'Consulta cuadros, horarios y resultados, e inscríbete en torneos sin cuenta.' | tr }}</span>
         </div>
       </form>
     </div>
@@ -98,12 +100,12 @@ export class AuthPage {
     try {
       if (this.mode() === 'reset') {
         await this.supa.resetPassword(this.email);
-        this.info.set('Si el email existe, recibirás un enlace en unos minutos.');
+        this.info.set(tr('Si el email existe, recibirás un enlace en unos minutos.'));
       } else if (this.mode() === 'register') {
-        if (!this.name.trim()) throw new Error('Indica tu nombre');
+        if (!this.name.trim()) throw new Error(tr('Indica tu nombre'));
         const logged = await this.supa.signUp(this.email, this.password, this.name.trim());
         if (logged) this.router.navigateByUrl('/panel');
-        else this.info.set('Te hemos enviado un email para confirmar la cuenta. Ábrelo y después inicia sesión.');
+        else this.info.set(tr('Te hemos enviado un email para confirmar la cuenta. Ábrelo y después inicia sesión.'));
       } else {
         await this.supa.signIn(this.email, this.password);
         this.router.navigateByUrl(this.next() || '/panel');

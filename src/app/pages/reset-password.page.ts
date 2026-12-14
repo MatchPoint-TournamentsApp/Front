@@ -6,36 +6,38 @@ import { ToastService } from '../core/toast.service';
 import { PASSWORD_HINT } from '../core/validation';
 import { FORM_KIT } from '../shared/forms';
 import { RevealPasswordComponent } from '../shared/reveal-password.component';
+import { TrPipe } from '../core/tr.pipe';
+import { tr } from '../core/i18n';
 
 /** Destino del enlace "recuperar contraseña" del email: pide la contraseña nueva. */
 @Component({
   selector: 'mp-reset-password',
-  imports: [FormsModule, RouterLink, FORM_KIT, RevealPasswordComponent],
+  imports: [TrPipe, FormsModule, RouterLink, FORM_KIT, RevealPasswordComponent],
   template: `
     <div class="wrap">
       <div class="panel card">
         <img class="mark" src="brand/icon-512.png" alt="">
         @if (!supa.ready()) {
-          <p class="muted center">Comprobando el enlace…</p>
+          <p class="muted center">{{ 'Comprobando el enlace…' | tr }}</p>
         } @else if (supa.loggedIn()) {
-          <h2>Nueva contraseña</h2>
-          <p class="muted small center">Para la cuenta {{ supa.email() }}</p>
+          <h2>{{ 'Nueva contraseña' | tr }}</h2>
+          <p class="muted small center">{{ 'Para la cuenta {e}' | tr: { e: supa.email() } }}</p>
           <form #form="ngForm" mpForm (ngSubmit)="save(form)" novalidate class="stack">
-            <label class="field"><span>Contraseña nueva</span>
+            <label class="field"><span>{{ 'Contraseña nueva' | tr }}</span>
               <span class="pw"><input #pw1 name="password" type="password" [(ngModel)]="password" #passRef="ngModel" required mpNewPassword autocomplete="new-password"><mp-reveal [for]="pw1" /></span>
               <small>{{ hint }}</small>
               <mp-error [control]="passRef" /></label>
-            <label class="field"><span>Repite la contraseña</span>
+            <label class="field"><span>{{ 'Repite la contraseña' | tr }}</span>
               <span class="pw"><input #pw2 name="repeat" type="password" [(ngModel)]="repeat" #repRef="ngModel" required [mpSameAs]="password"
-                mpSameAsMessage="Las contraseñas no coinciden" autocomplete="new-password"><mp-reveal [for]="pw2" /></span>
+                [mpSameAsMessage]="'Las contraseñas no coinciden' | tr" autocomplete="new-password"><mp-reveal [for]="pw2" /></span>
               <mp-error [control]="repRef" /></label>
-            <button class="btn lg ball" type="submit" [disabled]="busy()">Guardar contraseña</button>
+            <button class="btn lg ball" type="submit" [disabled]="busy()">{{ 'Guardar contraseña' | tr }}</button>
           </form>
         } @else {
-          <h2>Enlace no válido</h2>
-          <p class="muted center">{{ supa.linkError() || 'El enlace ha caducado o ya se ha usado.' }} Pide uno nuevo y ábrelo en este mismo navegador.</p>
-          <a class="btn lg ball" routerLink="/recuperar">Pedir un enlace nuevo</a>
-          <a class="center small" routerLink="/entrar">Volver a iniciar sesión</a>
+          <h2>{{ 'Enlace no válido' | tr }}</h2>
+          <p class="muted center">{{ supa.linkError() || ('El enlace ha caducado o ya se ha usado.' | tr) }} {{ 'Pide uno nuevo y ábrelo en este mismo navegador.' | tr }}</p>
+          <a class="btn lg ball" routerLink="/recuperar">{{ 'Pedir un enlace nuevo' | tr }}</a>
+          <a class="center small" routerLink="/entrar">{{ 'Volver a iniciar sesión' | tr }}</a>
         }
       </div>
     </div>
@@ -64,7 +66,7 @@ export class ResetPasswordPage {
     this.busy.set(true);
     try {
       await this.supa.updatePassword(this.password);
-      this.toast.ok('Contraseña cambiada');
+      this.toast.ok(tr('Contraseña cambiada'));
       this.router.navigateByUrl('/panel');
     } catch (e) { this.toast.error(e); }
     finally { this.busy.set(false); }

@@ -2,23 +2,24 @@ import { Component, inject, input, model, signal } from '@angular/core';
 import { SupabaseService } from '../core/supabase.service';
 import { ToastService } from '../core/toast.service';
 import { AssetPipe } from '../core/asset-url';
+import { TrPipe } from '../core/tr.pipe';
 
 /** Subida de logo (club o patrocinador) a Supabase Storage. */
 @Component({
   selector: 'mp-image-upload',
-  imports: [AssetPipe],
+  imports: [TrPipe, AssetPipe],
   template: `
     <div class="up">
       <div class="preview" [class.has]="!!url()">
-        @if (url()) { <img [src]="url() | asset" alt="Logo"> } @else { <span>Sin logo</span> }
+        @if (url()) { <img [src]="url() | asset" alt="Logo"> } @else { <span>{{ 'Sin logo' | tr }}</span> }
       </div>
       <div class="stack" style="gap:6px">
         <label class="btn ghost sm">
-          {{ busy() ? 'Subiendo…' : url() ? 'Cambiar imagen' : 'Subir imagen' }}
+          {{ (busy() ? 'Subiendo…' : url() ? 'Cambiar imagen' : 'Subir imagen') | tr }}
           <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" (change)="pick($event)" hidden>
         </label>
-        @if (url()) { <button type="button" class="btn ghost sm" (click)="url.set('')">Quitar</button> }
-        <small class="tiny muted">PNG, JPG, WEBP o SVG. Máx. 2 MB</small>
+        @if (url()) { <button type="button" class="btn ghost sm" (click)="url.set('')">{{ 'Quitar' | tr }}</button> }
+        <small class="tiny muted">{{ 'PNG, JPG, WEBP o SVG. Máx. 2 MB' | tr }}</small>
       </div>
     </div>
   `,

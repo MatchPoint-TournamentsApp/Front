@@ -59,6 +59,7 @@ export async function initI18n(): Promise<void> {
     }
   }
   document.documentElement.lang = current;
+  if (current !== 'es') document.title = 'MatchZone Sports · ' + tr('Gestión de torneos');
 }
 
 /** Pone el idioma con sus diccionarios (también para los tests). */

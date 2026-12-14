@@ -3,6 +3,8 @@ import {
 } from '@angular/core';
 import { AbstractControl, NG_VALIDATORS, NgForm, NgModel, ValidationErrors, Validator } from '@angular/forms';
 import { isEmail, isTaxId, isUrl, passwordProblem, postalCodeError, provinceCode } from '../core/validation';
+import { TrPipe } from '../core/tr.pipe';
+import { tr } from '../core/i18n';
 
 /**
  * Ayudas para formularios con plantilla (ngModel):
@@ -80,7 +82,7 @@ export class PostalCodeValidatorDirective implements Validator, OnChanges {
 })
 export class NotBeforeValidatorDirective implements Validator, OnChanges {
   min = input<string | null | undefined>(undefined, { alias: 'mpNotBefore' });
-  message = input('No puede ser anterior a la fecha de inicio', { alias: 'mpNotBeforeMessage' });
+  message = input(tr('No puede ser anterior a la fecha de inicio'), { alias: 'mpNotBeforeMessage' });
   private changed?: () => void;
   ngOnChanges() { this.changed?.(); }
   registerOnValidatorChange(fn: () => void) { this.changed = fn; }
@@ -96,7 +98,7 @@ export class NotBeforeValidatorDirective implements Validator, OnChanges {
 })
 export class SameAsValidatorDirective implements Validator, OnChanges {
   other = input<string | null | undefined>(undefined, { alias: 'mpSameAs' });
-  message = input('No coincide', { alias: 'mpSameAsMessage' });
+  message = input(tr('No coincide'), { alias: 'mpSameAsMessage' });
   private changed?: () => void;
   ngOnChanges() { this.changed?.(); }
   registerOnValidatorChange(fn: () => void) { this.changed = fn; }
@@ -106,22 +108,22 @@ export class SameAsValidatorDirective implements Validator, OnChanges {
 }
 
 const MESSAGES: Record<string, (e: unknown) => string> = {
-  required: () => 'Este campo es obligatorio',
-  email: () => 'Escribe un email válido, por ejemplo nombre@correo.com',
-  url: () => 'Escribe una web válida, por ejemplo https://miclub.es',
-  minlength: e => `Mínimo ${(e as { requiredLength: number }).requiredLength} caracteres`,
-  min: e => `El mínimo es ${(e as { min: number }).min}`,
-  max: e => `El máximo es ${(e as { max: number }).max}`,
+  required: () => tr('Este campo es obligatorio'),
+  email: () => tr('Escribe un email válido, por ejemplo nombre@correo.com'),
+  url: () => tr('Escribe una web válida, por ejemplo https://miclub.es'),
+  minlength: e => tr('Mínimo {n} caracteres', { n: (e as { requiredLength: number }).requiredLength }),
+  min: e => tr('El mínimo es {n}', { n: (e as { min: number }).min }),
+  max: e => tr('El máximo es {n}', { n: (e as { max: number }).max }),
   phone: e => String(e),
   postalCode: e => String(e),
   custom: e => String(e),
-  taxId: () => 'CIF/NIF no válido: revisa las letras y los números',
+  taxId: () => tr('CIF/NIF no válido: revisa las letras y los números'),
 };
 
 export function errorMessage(errors: ValidationErrors | null | undefined): string {
   if (!errors) return '';
   const key = Object.keys(errors)[0];
-  return MESSAGES[key]?.(errors[key]) ?? 'Valor no válido';
+  return MESSAGES[key]?.(errors[key]) ?? tr('Valor no válido');
 }
 
 /**
@@ -163,11 +165,12 @@ export class FieldErrorComponent {
 /** Aviso al principio del formulario cuando se intenta guardar con errores. */
 @Component({
   selector: 'mp-form-errors',
+  imports: [TrPipe],
   template: `
     @if (count()) {
       <div class="form-errors" role="alert">
-        <b>Revisa {{ count() === 1 ? 'el campo marcado' : 'los ' + count() + ' campos marcados' }} en rojo</b>
-        <span>Te hemos llevado al primero.</span>
+        <b>{{ count() === 1 ? ('Revisa el campo marcado en rojo' | tr) : ('Revisa los {n} campos marcados en rojo' | tr: { n: count() }) }}</b>
+        <span>{{ 'Te hemos llevado al primero.' | tr }}</span>
       </div>
     }
   `,

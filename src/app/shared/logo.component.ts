@@ -1,4 +1,5 @@
 import { Component, input } from '@angular/core';
+import { TrPipe } from '../core/tr.pipe';
 
 /**
  * Logo MatchZone: monograma dorado (public/brand/icon-512.png) y el nombre
@@ -6,13 +7,14 @@ import { Component, input } from '@angular/core';
  */
 @Component({
   selector: 'mp-logo',
+  imports: [TrPipe],
   template: `
     <img class="mark" src="brand/icon-512.png" alt="" [style.width.px]="size()" [style.height.px]="size()" [class.framed]="!inverse()">
     @if (wordmark()) {
       <span class="word" [class.inv]="inverse()" [style.font-size.px]="size() * .5">
         <span class="name">Matchzon<span class="last">e</span></span>
         <span class="app">sports</span>
-        @if (tagline()) { <small>Gestión de torneos</small> }
+        @if (tagline()) { <small>{{ 'Gestión de torneos' | tr }}</small> }
       </span>
     }
   `,

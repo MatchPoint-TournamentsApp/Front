@@ -1,25 +1,26 @@
+import { tr } from './i18n';
 // Reglas de validación compartidas por los formularios (las mismas que aplica el Back).
 
 export interface PhonePrefix { code: string; country: string; iso: string; }
 
 /** Prefijos más habituales; España primero (por defecto). */
 export const PHONE_PREFIXES: PhonePrefix[] = [
-  { code: '+34', country: 'España', iso: 'ES' },
+  { code: '+34', country: tr('España'), iso: 'ES' },
   { code: '+351', country: 'Portugal', iso: 'PT' },
-  { code: '+33', country: 'Francia', iso: 'FR' },
+  { code: '+33', country: tr('Francia'), iso: 'FR' },
   { code: '+376', country: 'Andorra', iso: 'AD' },
-  { code: '+44', country: 'Reino Unido', iso: 'GB' },
-  { code: '+39', country: 'Italia', iso: 'IT' },
-  { code: '+49', country: 'Alemania', iso: 'DE' },
-  { code: '+41', country: 'Suiza', iso: 'CH' },
-  { code: '+32', country: 'Bélgica', iso: 'BE' },
-  { code: '+31', country: 'Países Bajos', iso: 'NL' },
-  { code: '+1', country: 'EE. UU. / Canadá', iso: 'US' },
-  { code: '+52', country: 'México', iso: 'MX' },
+  { code: '+44', country: tr('Reino Unido'), iso: 'GB' },
+  { code: '+39', country: tr('Italia'), iso: 'IT' },
+  { code: '+49', country: tr('Alemania'), iso: 'DE' },
+  { code: '+41', country: tr('Suiza'), iso: 'CH' },
+  { code: '+32', country: tr('Bélgica'), iso: 'BE' },
+  { code: '+31', country: tr('Países Bajos'), iso: 'NL' },
+  { code: '+1', country: tr('EE. UU. / Canadá'), iso: 'US' },
+  { code: '+52', country: tr('México'), iso: 'MX' },
   { code: '+54', country: 'Argentina', iso: 'AR' },
-  { code: '+57', country: 'Colombia', iso: 'CO' },
+  { code: '+57', country: tr('Colombia'), iso: 'CO' },
   { code: '+58', country: 'Venezuela', iso: 'VE' },
-  { code: '+212', country: 'Marruecos', iso: 'MA' },
+  { code: '+212', country: tr('Marruecos'), iso: 'MA' },
 ];
 
 const DEFAULT_PREFIX = '+34';
@@ -49,11 +50,11 @@ export function phoneError(prefix: string, number: string): string | null {
   const n = (number ?? '').replace(/\D/g, '');
   if (!n) return null;
   if (prefix === '+34') {
-    if (n.length !== 9) return 'Un teléfono de España tiene 9 cifras';
-    if (!/^[6789]/.test(n)) return 'Debe empezar por 6, 7, 8 o 9';
+    if (n.length !== 9) return tr('Un teléfono de España tiene 9 cifras');
+    if (!/^[6789]/.test(n)) return tr('Debe empezar por 6, 7, 8 o 9');
     return null;
   }
-  return n.length >= 6 && n.length <= 14 ? null : 'Número de teléfono no válido';
+  return n.length >= 6 && n.length <= 14 ? null : tr('Número de teléfono no válido');
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -76,10 +77,11 @@ export function normalizeUrl(v: string | null | undefined) {
 export function postalCodeError(cp: string | null | undefined, provinceCode?: string | null, provinceName?: string | null): string | null {
   const v = (cp ?? '').trim();
   if (!v) return null;
-  if (!/^\d{5}$/.test(v)) return 'El código postal tiene 5 cifras';
+  if (!/^\d{5}$/.test(v)) return tr('El código postal tiene 5 cifras');
   const prov = +v.slice(0, 2);
-  if (prov < 1 || prov > 52) return 'Código postal no válido';
-  if (provinceCode && v.slice(0, 2) !== provinceCode) return `Ese código postal no es de ${provinceName || 'esa provincia'}`;
+  if (prov < 1 || prov > 52) return tr('Código postal no válido');
+  if (provinceCode && v.slice(0, 2) !== provinceCode)
+    return provinceName ? tr('Ese código postal no es de {p}', { p: provinceName }) : tr('Ese código postal no es de esa provincia');
   return null;
 }
 
@@ -132,14 +134,14 @@ export function isTaxId(v: string | null | undefined): boolean {
 
 /** Requisitos de las contraseñas nuevas (los mismos que en Supabase Auth): longitud mínima, letras y números. */
 export const PASSWORD_MIN = 10;
-export const PASSWORD_HINT = `Mínimo ${PASSWORD_MIN} caracteres, con letras y números.`;
+export const PASSWORD_HINT = tr('Mínimo {n} caracteres, con letras y números.', { n: PASSWORD_MIN });
 
 /** Qué le falta a una contraseña nueva, o '' si cumple. Las ya existentes no se comprueban (solo al crearla o cambiarla). */
 export function passwordProblem(v: string | null | undefined): string {
   if (!v) return '';
   const missing: string[] = [];
-  if (v.length < PASSWORD_MIN) missing.push(`${PASSWORD_MIN} caracteres como mínimo (llevas ${v.length})`);
-  if (!/\p{L}/u.test(v)) missing.push('alguna letra');
-  if (!/\d/.test(v)) missing.push('algún número');
-  return missing.length ? 'Falta: ' + missing.join(', ') : '';
+  if (v.length < PASSWORD_MIN) missing.push(tr('{n} caracteres como mínimo (llevas {k})', { n: PASSWORD_MIN, k: v.length }));
+  if (!/\p{L}/u.test(v)) missing.push(tr('alguna letra'));
+  if (!/\d/.test(v)) missing.push(tr('algún número'));
+  return missing.length ? tr('Falta: {x}', { x: missing.join(', ') }) : '';
 }

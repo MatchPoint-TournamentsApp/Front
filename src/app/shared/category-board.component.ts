@@ -2,26 +2,27 @@ import { Component, ElementRef, computed, input, output, signal, viewChild, effe
 import { CategoryBoard, MatchView } from '../core/models';
 import { BracketComponent } from './bracket.component';
 import { LeagueComponent } from './league.component';
+import { TrPipe } from '../core/tr.pipe';
 
 /** Muestra el cuadro o la liguilla de una categoría, con zoom para cuadros grandes. */
 @Component({
   selector: 'mp-category-board',
-  imports: [BracketComponent, LeagueComponent],
+  imports: [TrPipe, BracketComponent, LeagueComponent],
   template: `
     @if (!board().category.drawGenerated) {
       <div class="empty">
-        <h3>Cuadro pendiente</h3>
-        <p>{{ board().pairs.length }} parejas confirmadas. El cuadro se publicará cuando el club lo genere.</p>
+        <h3>{{ 'Cuadro pendiente' | tr }}</h3>
+        <p>{{ '{n} parejas confirmadas. El cuadro se publicará cuando el club lo genere.' | tr: { n: board().pairs.length } }}</p>
       </div>
     } @else if (board().category.format === 'LEAGUE') {
       <mp-league [board]="board()" [admin]="admin()" (matchClick)="matchClick.emit($event)" />
     } @else {
       @if (!print()) {
         <div class="zoom">
-          <button class="icon-btn" (click)="zoomBy(-0.1)" aria-label="Alejar">−</button>
+          <button class="icon-btn" (click)="zoomBy(-0.1)" [attr.aria-label]="'Alejar' | tr">−</button>
           <span class="tiny muted num">{{ pct() }}%</span>
-          <button class="icon-btn" (click)="zoomBy(0.1)" aria-label="Acercar">+</button>
-          <button class="btn ghost sm" (click)="fit()">Ver entero</button>
+          <button class="icon-btn" (click)="zoomBy(0.1)" [attr.aria-label]="'Acercar' | tr">+</button>
+          <button class="btn ghost sm" (click)="fit()">{{ 'Ver entero' | tr }}</button>
         </div>
       }
       <div class="viewport" #viewport [class.print]="print()">

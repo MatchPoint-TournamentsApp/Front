@@ -1,3 +1,4 @@
+import { tr } from './i18n';
 // Días de juego que cruzan medianoche (p. ej. viernes 16:00–01:00): los partidos de la madrugada son del viernes
 // (misma fecha) con su hora real (00:30). Para ordenar y mostrar hay que contar esa madrugada después de las 23:59.
 // Es el mismo criterio que el planificador del Back (Scheduler.Day.minuteOf).
@@ -51,9 +52,9 @@ export function playKey(days: DayHours[] | null | undefined, date?: string | nul
 
 /** Problema con el horario de un día (o '' si está bien): para avisar antes de guardar. */
 export function dayHoursProblem(day: DayHours): string {
-  if (!day.startTime || !day.endTime) return 'falta la hora de inicio o de fin';
-  if (day.startTime.slice(0, 5) === day.endTime.slice(0, 5)) return 'la hora de fin debe ser distinta de la de inicio (usa 23:59 para medianoche)';
+  if (!day.startTime || !day.endTime) return tr('falta la hora de inicio o de fin');
+  if (day.startTime.slice(0, 5) === day.endTime.slice(0, 5)) return tr('la hora de fin debe ser distinta de la de inicio (usa 23:59 para medianoche)');
   if (crossesMidnight(day.startTime, day.endTime) && clockMinutes(day.endTime) > clockMinutes(LATEST_LATE_CLOSE))
-    return `termina a las ${day.endTime.slice(0, 5)} del día siguiente; si se juega de madrugada, el cierre puede ser como mucho a las ${LATEST_LATE_CLOSE}`;
+    return tr('termina a las {h} del día siguiente; si se juega de madrugada, el cierre puede ser como mucho a las {max}', { h: day.endTime.slice(0, 5), max: LATEST_LATE_CLOSE });
   return '';
 }

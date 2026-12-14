@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { Day, Unavailability } from '../core/models';
 import { dayName, hhmm, shortDate } from '../core/format';
 import { crossesMidnight } from '../core/playtime';
+import { TrPipe } from '../core/tr.pipe';
 
 type DayMode = 'any' | 'all' | 'some';
 
@@ -13,7 +14,7 @@ type DayMode = 'any' | 'all' | 'some';
  */
 @Component({
   selector: 'mp-unavailability-editor',
-  imports: [FormsModule],
+  imports: [TrPipe, FormsModule],
   template: `
     <div class="stack">
       @for (d of days(); track d.playDate) {
@@ -21,51 +22,50 @@ type DayMode = 'any' | 'all' | 'some';
           @if (d.restrictionsAllowed === false) {
             <div class="d">
               <span class="label">{{ label(d.playDate) }}</span>
-              <span class="small muted">El club no admite restricciones este día.
-                @if (slots(d.playDate).length) { <button type="button" class="btn ghost sm" (click)="setDayMode(d.playDate, 'any')">Quitar la restricción</button> }</span>
+              <span class="small muted">{{ 'El club no admite restricciones este día.' | tr }}
+                @if (slots(d.playDate).length) { <button type="button" class="btn ghost sm" (click)="setDayMode(d.playDate, 'any')">{{ 'Quitar la restricción' | tr }}</button> }</span>
             </div>
           } @else {
           <div class="d">
             <span class="label">{{ label(d.playDate) }}</span>
-            <select [ngModel]="dayMode(d.playDate)" (ngModelChange)="setDayMode(d.playDate, $event)" [attr.aria-label]="'Disponibilidad ' + label(d.playDate)">
-              <option value="any">Puede a cualquier hora</option>
-              <option value="all">No puede en todo el día</option>
-              <option value="some">No puede en algunas horas</option>
+            <select [ngModel]="dayMode(d.playDate)" (ngModelChange)="setDayMode(d.playDate, $event)" [attr.aria-label]="'Disponibilidad {d}' | tr: { d: label(d.playDate) }">
+              <option value="any">{{ 'Puede a cualquier hora' | tr }}</option>
+              <option value="all">{{ 'No puede en todo el día' | tr }}</option>
+              <option value="some">{{ 'No puede en algunas horas' | tr }}</option>
             </select>
           </div>
           @if (late(d) && dayMode(d.playDate) !== 'any') {
-            <p class="small muted late">Este día se juega de {{ hm(d.startTime) }} a {{ hm(d.endTime) }} de la madrugada:
-              «todo el día» y «desde las…» incluyen la madrugada; para solo esas horas, «entre 00:00 y {{ hm(d.endTime) }}».</p>
+            <p class="small muted late">{{ 'Este día se juega de {a} a {b} de la madrugada: «todo el día» y «desde las…» incluyen la madrugada; para solo esas horas, «entre 00:00 y {b}».' | tr: { a: hm(d.startTime), b: hm(d.endTime) } }}</p>
           }
           @if (dayMode(d.playDate) === 'some') {
             <div class="slots">
               @for (u of slots(d.playDate); track $index) {
                 <div class="r">
-                  <select [ngModel]="mode(u)" (ngModelChange)="setMode(u, $event)" aria-label="Tipo">
-                    <option value="until">No puede hasta las…</option>
-                    <option value="from">No puede desde las…</option>
-                    <option value="range">No puede entre…</option>
+                  <select [ngModel]="mode(u)" (ngModelChange)="setMode(u, $event)" [attr.aria-label]="'Tipo' | tr">
+                    <option value="until">{{ 'No puede hasta las…' | tr }}</option>
+                    <option value="from">{{ 'No puede desde las…' | tr }}</option>
+                    <option value="range">{{ 'No puede entre…' | tr }}</option>
                   </select>
                   @if (mode(u) === 'from' || mode(u) === 'range') {
-                    <input type="time" step="900" [(ngModel)]="u.fromTime" (ngModelChange)="touch()" aria-label="Desde">
+                    <input type="time" step="900" [(ngModel)]="u.fromTime" (ngModelChange)="touch()" [attr.aria-label]="'Desde' | tr">
                   }
-                  @if (mode(u) === 'range') { <span class="muted small">y</span> }
+                  @if (mode(u) === 'range') { <span class="muted small">{{ 'y' | tr }}</span> }
                   @if (mode(u) === 'until' || mode(u) === 'range') {
-                    <input type="time" step="900" [(ngModel)]="u.toTime" (ngModelChange)="touch()" aria-label="Hasta">
+                    <input type="time" step="900" [(ngModel)]="u.toTime" (ngModelChange)="touch()" [attr.aria-label]="'Hasta' | tr">
                   }
-                  <button type="button" class="icon-btn" (click)="remove(u)" aria-label="Quitar franja">✕</button>
+                  <button type="button" class="icon-btn" (click)="remove(u)" [attr.aria-label]="'Quitar franja' | tr">✕</button>
                 </div>
               }
-              <div><button type="button" class="btn ghost sm" (click)="addSlot(d.playDate)">＋ otra franja</button></div>
+              <div><button type="button" class="btn ghost sm" (click)="addSlot(d.playDate)">＋ {{ 'otra franja' | tr }}</button></div>
             </div>
           }
           }
         </div>
       } @empty {
-        <p class="small muted" style="margin:0">El torneo aún no tiene días de juego.</p>
+        <p class="small muted" style="margin:0">{{ 'El torneo aún no tiene días de juego.' | tr }}</p>
       }
       @if (duration() && days().length) {
-        <p class="small muted" style="margin:0">Los partidos duran {{ duration() }} min: no se programará ningún partido que pise estas horas.</p>
+        <p class="small muted" style="margin:0">{{ 'Los partidos duran {n} min: no se programará ningún partido que pise estas horas.' | tr: { n: duration() } }}</p>
       }
     </div>
   `,

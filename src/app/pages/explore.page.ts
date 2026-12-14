@@ -4,24 +4,25 @@ import { FormsModule } from '@angular/forms';
 import { ApiService } from '../core/api.service';
 import { TournamentSummary } from '../core/models';
 import { TournamentCardComponent } from './tournament-card.component';
+import { TrPipe } from '../core/tr.pipe';
 
 @Component({
   selector: 'mp-explore',
-  imports: [LoadingComponent, FormsModule, TournamentCardComponent],
+  imports: [TrPipe, LoadingComponent, FormsModule, TournamentCardComponent],
   template: `
     <div class="page">
       <div class="page-head">
-        <div><span class="eyebrow">Para jugadores e invitados</span><h1>Torneos</h1><p class="muted">Cuadros, horarios y resultados en directo. No necesitas cuenta.</p></div>
+        <div><span class="eyebrow">{{ 'Para jugadores e invitados' | tr }}</span><h1>{{ 'Torneos' | tr }}</h1><p class="muted">{{ 'Cuadros, horarios y resultados en directo. No necesitas cuenta.' | tr }}</p></div>
         <label class="search">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-          <input type="search" placeholder="Torneo, club o ciudad" [(ngModel)]="q" (ngModelChange)="query.set($event)" aria-label="Buscar torneos">
+          <input type="search" [placeholder]="'Torneo, club o ciudad' | tr" [(ngModel)]="q" (ngModelChange)="query.set($event)" [attr.aria-label]="'Buscar torneos' | tr">
         </label>
       </div>
-      @if (loading()) { <mp-loading text="Cargando torneos…" /> }
+      @if (loading()) { <mp-loading [text]="'Cargando torneos…' | tr" /> }
       @else if (!filtered().length) {
         <div class="panel empty">
-          @if (query()) { <h3>Sin resultados para "{{ query() }}"</h3><p>Prueba con el nombre del club o la ciudad.</p> }
-          @else { <h3>Todavía no hay torneos publicados</h3><p>Cuando un club publique un torneo aparecerá aquí.</p> }
+          @if (query()) { <h3>{{ 'Sin resultados para «{q}»' | tr: { q: query() } }}</h3><p>{{ 'Prueba con el nombre del club o la ciudad.' | tr }}</p> }
+          @else { <h3>{{ 'Todavía no hay torneos publicados' | tr }}</h3><p>{{ 'Cuando un club publique un torneo aparecerá aquí.' | tr }}</p> }
         </div>
       } @else {
         <div class="cards">
