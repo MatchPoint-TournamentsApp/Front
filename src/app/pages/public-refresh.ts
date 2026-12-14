@@ -1,5 +1,6 @@
 // Actualización automática de la página pública del torneo (sin Angular, para poder probarlo).
 import { Board } from '../core/models';
+import { locale } from '../core/i18n';
 
 /** Cada cuánto se vuelven a pedir los datos mientras el torneo está en juego. */
 export const REFRESH_MS = 30_000;
@@ -31,5 +32,5 @@ export function shouldRefresh(board: Board | null, now: Date = new Date()): bool
 
 /** Hora de la última actualización, para el aviso «Actualizado a las 18:42». */
 export function clockTime(ms: number): string {
-  return new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit' }).format(new Date(ms));
+  return new Intl.DateTimeFormat(locale(), { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit' }).format(new Date(ms));
 }

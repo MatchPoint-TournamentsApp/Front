@@ -7,6 +7,7 @@ import { AssetPipe } from '../../core/asset-url';
 import { LogoComponent } from '../../shared/logo.component';
 import { TvMatch, TvSlide, buildSlides } from './tv-slides';
 import { CategoryBoardComponent } from '../../shared/category-board.component';
+import { locale } from '../../core/i18n';
 
 /** Cada cuánto se vuelven a pedir los datos (partidos en juego, resultados). */
 const REFRESH_MS = 30_000;
@@ -292,7 +293,7 @@ export class TvModeComponent implements OnInit, OnDestroy {
   when(m: TvMatch) { return `${dayName(m.date!).slice(0, 3)} ${m.time ?? ''}`.trim(); }
 }
 
-function time() { return new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-digit' }).format(new Date()); }
+function time() { return new Intl.DateTimeFormat(locale(), { hour: '2-digit', minute: '2-digit' }).format(new Date()); }
 
 /** Segundos por diapositiva elegidos la última vez en esta tele (15 por defecto). */
 function readSeconds() {

@@ -1,9 +1,10 @@
 // Utilidades de formato en español
+import { locale } from './i18n';
 import { BoardPair, CategoryFormat, Gender, MatchView, TournamentStatus } from './models';
 
-const weekday = new Intl.DateTimeFormat('es-ES', { weekday: 'long' });
-const dayMonth = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short' });
-const full = new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+const weekday = new Intl.DateTimeFormat(locale(), { weekday: 'long' });
+const dayMonth = new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'short' });
+const full = new Intl.DateTimeFormat(locale(), { weekday: 'long', day: 'numeric', month: 'long' });
 
 export function parseDate(d: string): Date { const [y, m, dd] = d.split('-').map(Number); return new Date(y, m - 1, dd); }
 export function cap(s: string) { return s ? s[0].toUpperCase() + s.slice(1) : s; }

@@ -8,6 +8,7 @@ import { ConfirmService } from '../core/confirm.service';
 import { Board, BoardPair, MatchFormat, MatchView, PairView, Player, Unavailability } from '../core/models';
 import { dayName, hhmm, MATCH_FORMAT_LABEL, shortDate } from '../core/format';
 import { crossesMidnight, isLate } from '../core/playtime';
+import { locale } from '../core/i18n';
 
 /**
  * Ventana del organizador para un partido: pista (se elige al empezar a jugarlo),
@@ -266,7 +267,7 @@ export class MatchDialogComponent implements OnInit {
   freeCourts = computed(() => this.courts().filter(c => !c.busy).length);
   since = computed(() => {
     const s = this.m().startedAt;
-    return s ? new Date(s).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }) : '';
+    return s ? new Date(s).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }) : '';
   });
 
   ngOnInit() {

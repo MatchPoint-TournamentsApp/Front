@@ -5,6 +5,7 @@ import { categoryColor, dayName, hhmm, pairLabel, shortDate } from '../../core/f
 import { isLate, playKey } from '../../core/playtime';
 import { UnpaidCheckService } from '../../core/unpaid-check.service';
 import { ToastService } from '../../core/toast.service';
+import { locale } from '../../core/i18n';
 
 /** Partido con los datos ya resueltos para pintarlo. */
 interface Row {
@@ -211,7 +212,7 @@ export class CourtsTabComponent {
   dayLabel(d: string) { return `${dayName(d)} ${shortDate(d)}`; }
   late(date: string, time: string) { return isLate(this.board().tournament.days.find(d => d.playDate === date), time); }
   since(m: MatchView) {
-    return m.startedAt ? new Date(m.startedAt).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }) : '';
+    return m.startedAt ? new Date(m.startedAt).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }) : '';
   }
 
   async start(r: Row, courtId: string, courtName: string) {

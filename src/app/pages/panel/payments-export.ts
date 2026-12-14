@@ -1,7 +1,8 @@
 import { CategoryPayments, PlayerAccount } from '../../core/models';
 import { csvText } from '../../shared/files';
+import { locale } from '../../core/i18n';
 
-const when = new Intl.DateTimeFormat('es-ES', {
+const when = new Intl.DateTimeFormat(locale(), {
   day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid',
 });
 
