@@ -14,6 +14,7 @@ import { TrPipe } from '../core/tr.pipe';
         <img class="mark" src="brand/mark-800.png" alt="">
         <h1><span>Matchzon<span class="last">e</span></span><span class="app">sports</span></h1>
         <hr>
+        <p class="slogan">{{ 'Donde empieza la competición' | tr }}</p>
         <p class="lead">{{ 'Cuadros, horarios y resultados en un solo lugar.' | tr }}</p>
         <div class="cta">
           <a class="btn lg ball" routerLink="/torneos">{{ 'Ver torneos' | tr }}</a>
@@ -43,7 +44,8 @@ import { TrPipe } from '../core/tr.pipe';
     h1 .last { letter-spacing: 0; }
     h1 .app { align-self: flex-end; margin: .5em -.4em 0 0; font-size: max(10px, .26em); font-weight: 500; letter-spacing: .4em; color: var(--gold); }
     hr { width: min(320px, 70%); height: 1px; border: 0; margin: 22px 0 18px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
-    .lead { margin: 30px 0 34px; font-size: 1.1rem; font-weight: 300; color: var(--cream-2); max-width: 40ch; }
+    .slogan { margin: 22px 0 0; font-size: clamp(1.25rem, 3vw, 1.6rem); font-weight: 300; font-style: italic; letter-spacing: .02em; color: var(--gold); }
+    .lead { margin: 12px 0 34px; font-size: 1.1rem; font-weight: 300; color: var(--cream-2); max-width: 40ch; }
     .improve { margin-top: 34px; background: none; border: 0; padding: 6px 4px; cursor: pointer; font: 400 .92rem var(--body); color: var(--cream-2); }
     .improve span { color: var(--gold); border-bottom: 1px solid rgba(201, 164, 106, .4); margin-left: 4px; transition: border-color .2s; }
     .improve:hover span { border-color: var(--gold); }

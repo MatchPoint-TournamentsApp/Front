@@ -71,10 +71,26 @@ import { tr } from '../core/i18n';
         </a>
       </section>
 
+      <section class="founder">
+        <img src="brand/fundador.jpg" width="640" height="640" loading="lazy" [alt]="'Foto de {n}' | tr: { n: L.titular }">
+        <div>
+          <span class="eyebrow">{{ 'Sobre mí' | tr }}</span>
+          <h2 class="sec">{{ 'La persona detrás de {b}' | tr: { b: L.brand } }}</h2>
+          <p class="name"><b>{{ L.titular }}</b><span>{{ 'Fundador y desarrollador de MatchZone Sports' | tr }}</span></p>
+          <p>{{ '{b} nació en Mérida al ver de cerca todo el trabajo que hay detrás de un torneo: inscripciones en hojas de cálculo, horarios cuadrados a mano y cambios de última hora que obligan a empezar de nuevo.' | tr: { b: L.brand } }}</p>
+          <p>{{ 'Es un proyecto independiente: no hay una gran empresa detrás, sino una persona que diseña y programa la herramienta, la prueba en torneos reales y la mejora con lo que piden los clubes y los jugadores.' | tr }}</p>
+          <p>{{ 'Si tienes una idea o algo no funciona como esperas, escríbeme: leo todos los mensajes.' | tr }}</p>
+          <div class="row">
+            <a class="btn ghost sm" href="https://www.linkedin.com/in/cristo-macias-izaguirre-a985a0176/" target="_blank" rel="noopener">LinkedIn ↗</a>
+            <a class="btn ghost sm" routerLink="/contacto">{{ 'Escríbeme' | tr }}</a>
+          </div>
+        </div>
+      </section>
+
       <section class="split">
         <div>
           <span class="eyebrow">{{ 'Datos' | tr }}</span>
-          <h2 class="sec">{{ 'Quién está detrás' | tr }}</h2>
+          <h2 class="sec">{{ 'Datos del titular' | tr }}</h2>
           <p class="muted who">{{ '{b} está diseñada y desarrollada por {t}, en Mérida.' | tr: { b: L.brand, t: L.titular } }}</p>
           <p class="muted">{{ 'Más información en el' | tr }} <a routerLink="/aviso-legal">{{ 'aviso legal' | tr }}</a>, {{ 'la' | tr }} <a routerLink="/privacidad">{{ 'política de privacidad' | tr }}</a> {{ 'y las' | tr }} <a routerLink="/condiciones">{{ 'condiciones de uso' | tr }}</a>.</p>
         </div>
@@ -134,11 +150,20 @@ import { tr } from '../core/i18n';
     .facts { display: grid; grid-template-columns: max-content 1fr; gap: 10px 20px; margin: 0; padding: 20px 22px; background: #fff; border: 1px solid var(--rule); border-radius: 14px; }
     .facts dt { color: var(--ink-3); font-size: .82rem; letter-spacing: .12em; text-transform: uppercase; padding-top: 2px; }
     .facts dd { margin: 0; }
+    .founder { display: grid; grid-template-columns: minmax(0, 300px) 1fr; gap: 40px; align-items: center; }
+    .founder img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 18px; box-shadow: 0 0 0 4px #fff, 0 0 0 5px var(--gold); }
+    .founder p { color: var(--ink-2); line-height: 1.65; margin: 0 0 12px; max-width: 62ch; }
+    .founder .name { display: flex; flex-direction: column; gap: 2px; margin-bottom: 16px; }
+    .founder .name b { color: var(--ink); font-weight: 500; font-size: 1.15rem; }
+    .founder .name span { color: var(--gold-ink); font-size: .88rem; letter-spacing: .06em; }
+    .founder .row { gap: 10px; margin-top: 18px; }
     .cta { text-align: center; padding: 40px 20px; border-top: 1px solid var(--gold); }
     .cta h2 { font-weight: 300; margin: 0 0 18px; }
     .cta .row { justify-content: center; gap: 12px; }
     @media (max-width: 820px) {
-      .pair, .split, .features { grid-template-columns: 1fr; }
+      .pair, .split, .features, .founder { grid-template-columns: 1fr; }
+      .founder { gap: 24px; }
+      .founder img { max-width: 240px; }
       .values { grid-template-columns: 1fr 1fr; }
     }
     @media (max-width: 520px) { .values { grid-template-columns: 1fr; } }
