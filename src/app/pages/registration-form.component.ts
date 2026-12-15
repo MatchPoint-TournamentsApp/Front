@@ -96,8 +96,7 @@ export class RegistrationFormComponent {
   done = signal(false);
 
   duration() {
-    const t = this.board().tournament;
-    return t.categories.find(c => c.id === this.categoryId)?.matchDurationMinutes ?? t.matchDurationMinutes;
+    return this.board().tournament.matchDurationMinutes; // siempre la del torneo
   }
 
   async send(form: NgForm) {

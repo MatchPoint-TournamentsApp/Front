@@ -133,7 +133,7 @@ interface Form {
           </div>
           <small class="muted">{{ 'Si un jugador ya está en otra categoría del torneo, escribe el mismo nombre: así evitamos que le coincidan partidos.' | tr }}</small>
           <div class="field"><span>{{ '¿Cuándo NO pueden jugar?' | tr }}</span>
-            <mp-unavailability-editor [days]="t().days" [duration]="formCat(f)?.matchDurationMinutes ?? t().matchDurationMinutes" [(items)]="unav" />
+            <mp-unavailability-editor [days]="t().days" [duration]="t().matchDurationMinutes" [(items)]="unav" />
           </div>
           <div class="grid-3">
             <label class="field"><span>{{ 'Cabeza de serie' | tr }}</span><input name="seed" type="number" min="1" [(ngModel)]="f.seed" placeholder="—"></label>

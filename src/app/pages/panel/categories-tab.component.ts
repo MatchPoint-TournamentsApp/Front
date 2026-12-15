@@ -11,7 +11,7 @@ import { tr } from '../../core/i18n';
 
 interface Form {
   id?: string; name: string; gender: Gender; level?: string; format: CategoryFormat; groupCount: number;
-  split: 'auto' | 'one' | 'two'; maxPairs?: number | null; matchDurationMinutes?: number | null; color?: string;
+  split: 'auto' | 'one' | 'two'; maxPairs?: number | null; color?: string;
 }
 
 @Component({
@@ -86,9 +86,8 @@ interface Form {
               <small>{{ 'Automático: se divide en A y B si hay más de {n} parejas. Los ganadores de A y B juegan la final.' | tr: { n: t().splitThreshold } }}</small>
             </div>
           }
-          <div class="grid-3">
+          <div class="grid-2">
             <label class="field"><span>{{ 'Máx. parejas' | tr }}</span><input name="m" type="number" min="2" [(ngModel)]="f.maxPairs"></label>
-            <label class="field"><span>{{ 'Duración (min)' | tr }}</span><input name="d" type="number" min="30" step="5" [(ngModel)]="f.matchDurationMinutes" [placeholder]="'' + t().matchDurationMinutes"></label>
             <label class="field"><span>{{ 'Color' | tr }}</span><input name="c" type="color" [(ngModel)]="f.color"></label>
           </div>
           <div class="modal-foot"><button type="button" class="btn ghost" (click)="form.set(null)">{{ 'Cancelar' | tr }}</button><button class="btn" type="submit">{{ 'Guardar' | tr }}</button></div>
@@ -129,7 +128,7 @@ export class CategoriesTabComponent {
     this.form.set(c ? {
       id: c.id, name: c.name, gender: c.gender, level: c.level, format: c.format, groupCount: c.groupCount,
       split: c.splitDraws == null ? 'auto' : c.splitDraws ? 'two' : 'one', maxPairs: c.maxPairs,
-      matchDurationMinutes: c.matchDurationMinutes, color: categoryColor(c),
+      color: categoryColor(c),
     } : { name: '', gender: 'MASCULINA', format: 'KNOCKOUT_CONSOLATION', groupCount: 1, split: 'auto', color: categoryColor({ position: this.t().categories.length + 1 }) });
   }
 
@@ -138,7 +137,7 @@ export class CategoriesTabComponent {
     const body: Partial<Category> = {
       name: f.name, gender: f.gender, level: f.level, format: f.format, groupCount: f.groupCount,
       splitDraws: f.split === 'auto' ? null : f.split === 'two', maxPairs: f.maxPairs || null,
-      matchDurationMinutes: f.matchDurationMinutes || null, color: f.color,
+      matchDurationMinutes: null, color: f.color, // la duración es siempre la del torneo
     };
     try {
       if (f.id) await this.api.updateCategory(f.id, body); else await this.api.addCategory(this.t().id, body);

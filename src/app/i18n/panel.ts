@@ -297,7 +297,6 @@ export const PANEL: Dict = {
   "Cuadro A y B": ["Draws A and B", "Quadro A e B", "Quadre A i B"],
   "Automático: se divide en A y B si hay más de {n} parejas. Los ganadores de A y B juegan la final.": ["Automatic: split into A and B if there are more than {n} pairs. The winners of A and B play the final.", "Automático: divide-se em A e B se houver mais de {n} duplas. Os vencedores de A e B jogam a final.", "Automàtic: es divideix en A i B si hi ha més de {n} parelles. Els guanyadors d'A i B juguen la final."],
   "Máx. parejas": ["Max. pairs", "Máx. duplas", "Màx. parelles"],
-  "Duración (min)": ["Length (min)", "Duração (min)", "Durada (min)"],
   "Color": ["Colour", "Cor", "Color"],
   "Quien pierde su primer partido sigue jugando en consolación.": ["Whoever loses their first match keeps playing in the consolation draw.", "Quem perde o primeiro jogo continua a jogar na consolação.", "Qui perd el primer partit continua jugant a la consolació."],
   "Quien pierde queda eliminado.": ["Whoever loses is knocked out.", "Quem perde é eliminado.", "Qui perd queda eliminat."],
