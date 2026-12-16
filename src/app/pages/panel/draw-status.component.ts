@@ -183,6 +183,7 @@ export class DrawStatusComponent {
   }
 
   async regenerate() {
+    if (this.busy()) return; // ya está generando: nunca dos a la vez
     const t = this.t();
     // Si ya se sabe que no caben los partidos, se dice directamente (el servidor tampoco dejaría generar)
     if (this.capacityProblem()) { this.toast.error(this.capacityProblem() + ' ' + tr('Revisa Ajustes → Días y horario de juego.')); return; }
@@ -215,6 +216,7 @@ export class DrawStatusComponent {
   }
 
   private async run(label: string, call: () => Promise<DrawSummary>, ok: string, wasGenerate: boolean) {
+    if (this.busy()) return;
     this.busy.set(label);
     this.summary.set(null);
     try {
