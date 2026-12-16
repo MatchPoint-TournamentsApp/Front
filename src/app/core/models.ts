@@ -69,6 +69,8 @@ export interface Tournament {
   days: Day[]; categories: Category[]; sponsors: Sponsor[];
   /** Guía de configuración terminada (si no, el panel la abre al entrar al torneo). */
   setupCompleted?: boolean;
+  /** Cuadros bajo candado: hace falta la contraseña para volver a generarlos. */
+  drawSealed?: boolean;
   /** Duración por franjas horarias (vacío = la general o la de cada categoría en todo el torneo). */
   durationBands?: DurationBand[];
   /** Pistas por tramos horarios (vacío = el número de pistas de cada día). */
@@ -194,6 +196,8 @@ export interface AdminTournament {
   confirmedPairs: number; generatedCategories: number; paid: number;
   /** En la papelera desde esta fecha. */
   deletedAt?: string | null;
+  /** Cuadros bajo candado desde esta fecha. */
+  drawLockedAt?: string | null;
 }
 export interface AdminUser {
   id: string; fullName?: string; email?: string; phone?: string; role: Role; createdAt?: string;

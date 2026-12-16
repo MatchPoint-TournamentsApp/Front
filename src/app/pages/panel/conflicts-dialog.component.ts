@@ -101,7 +101,7 @@ export interface NoSlotMatch { id: string; number: number; roundName?: string; c
 
         <div class="modal-foot">
           <button class="btn ghost" (click)="closed.emit(changed)">{{ 'Cerrar' | tr }}</button>
-          <button class="btn" (click)="reschedule()" [disabled]="busy()">{{ 'Reprogramar horarios' | tr }}</button>
+          @if (!t().drawSealed) { <button class="btn" (click)="reschedule()" [disabled]="busy()">{{ 'Reprogramar horarios' | tr }}</button> }
         </div>
       </div>
     </div>

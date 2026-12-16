@@ -100,6 +100,9 @@ export class ApiService {
   /** Parejas con problemas de horario (restricciones o jugador en dos partidos). */
   conflicts(tid: string) { return this.get<M.PairConflict[]>(`/tournaments/${tid}/conflicts`); }
   reschedule(tid: string) { return this.post<M.DrawSummary>(`/tournaments/${tid}/reschedule`); }
+  /** Candado de los cuadros: con él puesto hace falta la contraseña para regenerar o reprogramar. */
+  lockDraws(tid: string, password: string) { return this.post<void>(`/tournaments/${tid}/draw/lock`, { password }); }
+  unlockDraws(tid: string, password: string) { return this.post<void>(`/tournaments/${tid}/draw/unlock`, { password }); }
   saveResult(matchId: string, b: { sets?: number[][]; walkover: boolean; winnerPairId?: string }) {
     return this.put<M.CategoryBoard>(`/matches/${matchId}/result`, b);
   }
@@ -143,6 +146,7 @@ export class ApiService {
   adminRevoke(id: string) { return this.post<void>(`/admin/tournaments/${id}/revoke`); }
   adminAddPayment(id: string, b: M.PaymentRequest) { return this.post<M.AdminPayment>(`/admin/tournaments/${id}/payments`, b); }
   adminResetDraws(id: string) { return this.post<void>(`/admin/tournaments/${id}/reset-draws`); }
+  adminUnlockDraws(id: string) { return this.post<void>(`/admin/tournaments/${id}/unlock-draws`); }
   adminVisibility(id: string, publicVisible: boolean) { return this.put<void>(`/admin/tournaments/${id}/visibility`, { publicVisible }); }
   adminUsers(q = '') { return this.get<M.AdminUser[]>('/admin/users' + (q ? '?q=' + encodeURIComponent(q) : '')); }
   adminBlock(id: string, reason: string) { return this.post<void>(`/admin/users/${id}/block`, { reason }); }

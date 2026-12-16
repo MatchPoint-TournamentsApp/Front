@@ -5,13 +5,14 @@ import { dayName, shortDate } from '../../core/format';
 import { ToastService } from '../../core/toast.service';
 import { ConfirmService } from '../../core/confirm.service';
 import { LoadingOverlayComponent } from '../../shared/loading-overlay.component';
+import { DrawSealDialogComponent } from './draw-seal-dialog.component';
 import { TrPipe } from '../../core/tr.pipe';
 import { tr } from '../../core/i18n';
 
 /** Texto provisional: más adelante incluirá las instrucciones del pago. */
 const REQUESTED = tr('Se ha enviado la solicitud a nuestro equipo para la aceptación del torneo.');
 
-type State = 'empty' | 'request' | 'requested' | 'pending' | 'outdated' | 'ready' | 'locked';
+type State = 'empty' | 'request' | 'requested' | 'pending' | 'outdated' | 'ready' | 'locked' | 'sealed';
 
 /**
  * Estado de los cuadros y acción principal del torneo, siempre visible en la cabecera.
@@ -20,7 +21,7 @@ type State = 'empty' | 'request' | 'requested' | 'pending' | 'outdated' | 'ready
  */
 @Component({
   selector: 'mp-draw-status',
-  imports: [TrPipe, LoadingOverlayComponent],
+  imports: [TrPipe, LoadingOverlayComponent, DrawSealDialogComponent],
   template: `
     <!-- Con el torneo en juego no se muestra nada (la cabecera ya dice "En juego"), salvo si hay horarios por reprogramar -->
     @if (state() !== 'locked' || t().drawsOutdated) {
@@ -38,8 +39,13 @@ type State = 'empty' | 'request' | 'requested' | 'pending' | 'outdated' | 'ready
           @case ('outdated') {
             @if (onlyTiming()) { <button class="btn ghost" (click)="reschedule()">{{ 'Solo reprogramar horarios' | tr }}</button> }
             <button class="btn ball" (click)="regenerate()">{{ 'Regenerar cuadros' | tr }}</button>
+            @if (generatedCats().length) { <button class="btn ghost" (click)="seal.set('lock')">🔒 {{ 'Bloquear' | tr }}</button> }
           }
-          @case ('ready') { <button class="btn ghost" (click)="regenerate()">{{ 'Volver a generar' | tr }}</button> }
+          @case ('ready') {
+            <button class="btn ghost" (click)="seal.set('lock')">🔒 {{ 'Bloquear' | tr }}</button>
+            <button class="btn ghost" (click)="regenerate()">{{ 'Volver a generar' | tr }}</button>
+          }
+          @case ('sealed') { <button class="btn ghost" (click)="seal.set('unlock')">🔓 {{ 'Desbloquear' | tr }}</button> }
           @case ('locked') {
             @if (t().drawsOutdated) { <button class="btn ghost" (click)="reschedule()">{{ 'Reprogramar horarios' | tr }}</button> }
           }
@@ -56,18 +62,21 @@ type State = 'empty' | 'request' | 'requested' | 'pending' | 'outdated' | 'ready
       </div>
     }
     @if (busy(); as b) { <mp-loading-overlay [title]="b" /> }
+    @if (seal(); as mode) {
+      <mp-draw-seal-dialog [tournamentId]="t().id" [mode]="mode" [offer]="sealOffer()" (close)="sealClosed($event)" />
+    }
   `,
   styles: [`
     .status { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 16px 20px; margin-bottom: 18px;
       border-radius: var(--r-lg); border: 1px solid var(--rule); background: #fff; border-left: 3px solid var(--rule); }
     .status.s-pending, .status.s-outdated, .status.s-request, .status.s-requested { border-left-color: var(--gold); background: linear-gradient(90deg, var(--court-3), #fff 60%); }
     .status.s-ready { border-left-color: var(--ok); }
-    .status.s-locked { border-left-color: var(--night); background: #fbfaf7; }
+    .status.s-locked, .status.s-sealed { border-left-color: var(--night); background: #fbfaf7; }
     .icon { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; flex: none; font-size: .95rem;
       background: var(--rule-2); color: var(--ink-2); }
     .s-pending .icon, .s-outdated .icon, .s-request .icon, .s-requested .icon { background: var(--gold-grad); color: var(--night); }
     .s-ready .icon { background: var(--ok-bg); color: var(--ok); }
-    .s-locked .icon { background: var(--night); color: var(--gold); }
+    .s-locked .icon, .s-sealed .icon { background: var(--night); color: var(--gold); }
     .text { flex: 1; min-width: 220px; display: flex; flex-direction: column; gap: 2px; }
     .text b { font-weight: 600; }
     .text span { font-size: .88rem; color: var(--ink-2); }
@@ -97,6 +106,10 @@ export class DrawStatusComponent {
   generated = output<void>();
 
   busy = signal<string | null>(null);
+  /** Ventana del candado abierta: poner contraseña o escribirla para quitarlo. */
+  seal = signal<'lock' | 'unlock' | null>(null);
+  /** La ventana se abrió sola tras generar (pregunta si se quiere bloquear). */
+  sealOffer = signal(false);
   summary = signal<DrawSummary | null>(null);
   /** Capacidad del horario (si no caben los partidos, no se puede generar). */
   capacity = signal<Capacity | null>(null);
@@ -115,11 +128,13 @@ export class DrawStatusComponent {
   }
 
   private playable = computed(() => this.t().categories.filter(c => c.confirmedPairs >= 2));
-  private generatedCats = computed(() => this.t().categories.filter(c => c.drawGenerated));
+  generatedCats = computed(() => this.t().categories.filter(c => c.drawGenerated));
   private pendingCats = computed(() => this.playable().filter(c => !c.drawGenerated));
 
   state = computed<State>(() => {
     const t = this.t();
+    // con candado solo se ve el candado: ni «Has hecho cambios…» ni botones para regenerar
+    if (t.drawSealed) return 'sealed';
     if (t.started) return 'locked';
     if (!this.playable().length) return 'empty';
     if (!t.canGenerate) return t.generationRequestedAt ? 'requested' : 'request';
@@ -131,7 +146,7 @@ export class DrawStatusComponent {
   /** Solo han cambiado horarios (días, pistas, restricciones): basta con reprogramar sin volver a sortear. */
   onlyTiming = computed(() => this.t().drawsOutdated && !this.pendingCats().length);
 
-  icon = computed(() => ({ empty: '·', request: '▶', requested: '✉', pending: '▶', outdated: '↻', ready: '✓', locked: '●' })[this.state()]);
+  icon = computed(() => ({ empty: '·', request: '▶', requested: '✉', pending: '▶', outdated: '↻', ready: '✓', locked: '●', sealed: '🔒' })[this.state()]);
 
   title = computed(() => ({
     empty: tr('Todavía no se pueden generar los cuadros'),
@@ -141,6 +156,7 @@ export class DrawStatusComponent {
     outdated: tr('Has hecho cambios desde la última generación'),
     ready: tr('Cuadros generados y al día'),
     locked: tr('Hay cambios de horario'),
+    sealed: tr('Cuadros bloqueados'),
   })[this.state()]);
 
   detail = computed(() => {
@@ -159,6 +175,7 @@ export class DrawStatusComponent {
         return `${what} ${starts ? tr('Puedes regenerar hasta el {d}.', { d: starts }) : tr('Puedes regenerar hasta que empiece el torneo.')}`;
       }
       case 'ready': return starts ? tr('Puedes editar y volver a generar hasta el {d}.', { d: starts }) : tr('Puedes editar y volver a generar hasta que empiece el torneo.');
+      case 'sealed': return tr('Para volver a generarlos o reprogramarlos, desbloquéalos con la contraseña.');
       case 'locked': return this.t().drawsOutdated
         ? tr('Puedes reprogramar el día y la hora de los partidos pendientes.')
         : '';
@@ -223,8 +240,19 @@ export class DrawStatusComponent {
       this.summary.set(await call());
       this.toast.ok(ok);
       this.changed.emit();
-      if (wasGenerate) this.generated.emit();
+      if (wasGenerate) {
+        this.generated.emit();
+        // los cuadros ya sirven: se ofrece ponerles el candado para que nadie los regenere sin querer
+        this.sealOffer.set(true);
+        this.seal.set('lock');
+      }
     } catch (e) { this.toast.error(e); }
     finally { this.busy.set(null); }
+  }
+
+  sealClosed(changed: boolean) {
+    this.seal.set(null);
+    this.sealOffer.set(false);
+    if (changed) this.changed.emit();
   }
 }

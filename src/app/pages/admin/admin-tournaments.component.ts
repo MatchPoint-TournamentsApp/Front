@@ -75,6 +75,7 @@ type Filter = 'pending' | 'inactive' | 'active' | 'all' | 'trash';
             @else if (t.generationApprovedAt) { <span class="chip ok">Activado · {{ when(t.generationApprovedAt) }}</span> }
             @else { <span class="chip grey">Sin solicitar</span> }
             @if (!t.publicVisible) { <span class="chip grey">Oculto</span> }
+            @if (t.drawLockedAt) { <span class="chip grey">🔒 Cuadros bloqueados · {{ when(t.drawLockedAt) }}</span> }
           </div>
           <div class="meta small muted">
             <span><b>{{ t.clubName }}</b>{{ t.city ? ' · ' + t.city : '' }}</span>
@@ -104,6 +105,7 @@ type Filter = 'pending' | 'inactive' | 'active' | 'all' | 'trash';
             <div class="menu">
               @if (t.publicVisible) { <a [href]="'/t/' + t.slug" target="_blank" rel="noopener">Ver página pública</a> }
               <button (click)="visibility(t)">{{ t.publicVisible ? 'Ocultar de la web pública' : 'Publicar en la web pública' }}</button>
+              @if (t.drawLockedAt) { <button (click)="unlockDraws(t)">Quitar el candado de los cuadros</button> }
               @if (t.generatedCategories) { <button (click)="resetDraws(t)">Borrar los cuadros generados</button> }
               @if (t.generationApprovedAt) { <button class="danger" (click)="revoke(t)">Quitar la activación</button> }
             </div>
@@ -248,6 +250,13 @@ export class AdminTournamentsComponent {
     if (!(await this.confirm.ask({ title: `¿Borrar los cuadros de "${t.name}"?`,
       message: `Se borrarán todos los partidos y resultados (${t.generatedCategories} cuadros). No se puede deshacer.`, ok: 'Borrar cuadros', danger: true }))) return;
     this.run(() => this.api.adminResetDraws(t.id), 'Cuadros borrados');
+  }
+
+  async unlockDraws(t: AdminTournament) {
+    if (!(await this.confirm.ask({ title: `¿Quitar el candado de "${t.name}"?`,
+      message: 'El club podrá volver a generar y reprogramar los cuadros sin contraseña (por ejemplo, si la ha olvidado). Queda registrado.',
+      ok: 'Quitar el candado' }))) return;
+    this.run(() => this.api.adminUnlockDraws(t.id), 'Candado quitado');
   }
 
   visibility(t: AdminTournament) {
