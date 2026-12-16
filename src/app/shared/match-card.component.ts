@@ -2,6 +2,7 @@ import { Component, computed, input } from '@angular/core';
 import { BoardPair, MatchView, SlotView } from '../core/models';
 import { hhmm, dayName } from '../core/format';
 import { TrPipe } from '../core/tr.pipe';
+import { nameFont } from './name-fit';
 
 /** Tarjeta de partido del cuadro: parejas, huecos de resultado a la derecha, día/hora/pista. */
 @Component({
@@ -29,11 +30,11 @@ import { TrPipe } from '../core/tr.pipe';
           @if (mm.warning && admin()) { <span class="alert" [title]="mm.warning">!</span> }
         </div>
         <div class="line" [class.win]="isWinner(mm.slot1)">
-          <span class="name" [class.ph]="!mm.slot1.pairId">{{ label(mm.slot1) }}</span>
+          <span class="name" [class.ph]="!mm.slot1.pairId" [class.fit]="!!fit(mm.slot1)" [style.font-size.px]="fit(mm.slot1)" [attr.title]="fit(mm.slot1) ? label(mm.slot1) : null">{{ label(mm.slot1) }}</span>
           <span class="sets">@for (s of sets(); track $index) { <i [class.w]="s[0] > s[1]">{{ s[0] }}</i> } @empty { @if (mm.status === 'WALKOVER' && isWinner(mm.slot1)) { <i class="wo">W.O.</i> } @else { <i></i><i></i> } }</span>
         </div>
         <div class="line" [class.win]="isWinner(mm.slot2)">
-          <span class="name" [class.ph]="!mm.slot2.pairId">{{ label(mm.slot2) }}</span>
+          <span class="name" [class.ph]="!mm.slot2.pairId" [class.fit]="!!fit(mm.slot2)" [style.font-size.px]="fit(mm.slot2)" [attr.title]="fit(mm.slot2) ? label(mm.slot2) : null">{{ label(mm.slot2) }}</span>
           <span class="sets">@for (s of sets(); track $index) { <i [class.w]="s[1] > s[0]">{{ s[1] }}</i> } @empty { @if (mm.status === 'WALKOVER' && isWinner(mm.slot2)) { <i class="wo">W.O.</i> } @else { <i></i><i></i> } }</span>
         </div>
       </div>
@@ -69,6 +70,7 @@ import { TrPipe } from '../core/tr.pipe';
     .alert { background: var(--gold-hi); color: var(--night); width: 14px; height: 14px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; flex: none; }
     .line { display: flex; align-items: stretch; height: 22px; border-top: 1px solid var(--rule-2); }
     .line .name { flex: 1; padding: 0 7px; display: flex; align-items: center; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 500; color: var(--ink); text-transform: uppercase; font-size: 11.5px; letter-spacing: .02em; }
+    .line .name.fit { letter-spacing: 0; }
     .line .name.ph { color: var(--ink-3); font-weight: 400; text-transform: none; font-style: italic; letter-spacing: 0; }
     .line.win .name { color: var(--ink); font-weight: 700; }
     .line.win .name::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); margin-left: 6px; flex: none; }
@@ -99,4 +101,14 @@ export class MatchCardComponent {
   }
 
   isWinner(s: SlotView) { return !!s.pairId && s.pairId === this.m().winnerPairId; }
+
+  /** Letra reducida para el nombre de una pareja que no cabe en su línea (null = la normal). */
+  fit(s: SlotView): number | null {
+    if (!s.pairId) return null;
+    const m = this.m();
+    const sets = m.score?.length ? m.score.length * 20 : 40;   // huecos de resultado (W.O. también ocupa 40)
+    const win = this.isWinner(s);
+    // tarjeta 214 − bordes 2 − relleno 14 − resultados − punto del ganador
+    return nameFont(this.label(s), win, 214 - 2 - 14 - sets - (win ? 12 : 0));
+  }
 }
