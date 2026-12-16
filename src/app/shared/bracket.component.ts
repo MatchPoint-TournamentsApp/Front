@@ -3,8 +3,8 @@ import { BoardPair, CategoryBoard, MatchView } from '../core/models';
 import { MatchCardComponent } from './match-card.component';
 import { TrPipe } from '../core/tr.pipe';
 import { tr } from '../core/i18n';
+import { boardFit, cardVars } from './name-fit';
 
-const W = 214;   // ancho tarjeta
 const H = 68;    // alto tarjeta
 const GAP = 44;  // separación entre columnas
 const UNIT = 84; // alto de cada partido de 1ª ronda
@@ -27,13 +27,14 @@ interface DrawLayout {
 @Component({
   selector: 'mp-bracket',
   imports: [TrPipe, MatchCardComponent],
+  host: { '[style]': 'cardVars()' },
   template: `
     @for (d of draws(); track d.label) {
       <section class="draw">
         @if (d.label) { <h3 class="draw-title">{{ 'Cuadro {x}' | tr: { x: d.label } }}</h3> }
         <div class="canvas" [style.width.px]="d.width" [style.height.px]="d.height + 34">
           @for (c of d.columns; track c.x) {
-            <div class="col-title" [class.cons]="c.side === 'cons'" [class.start]="c.side === 'start'" [style.left.px]="c.x">{{ c.title }}</div>
+            <div class="col-title" [class.cons]="c.side === 'cons'" [class.start]="c.side === 'start'" [style.left.px]="c.x" [style.width.px]="fit().width">{{ c.title }}</div>
           }
           <svg class="lines" [attr.width]="d.width" [attr.height]="d.height" [style.top.px]="34">
             @for (p of d.paths; track $index) { <path [attr.d]="p" /> }
@@ -50,7 +51,7 @@ interface DrawLayout {
         @for (f of finals(); track f.id) {
           <div class="final">
             <h4>{{ f.roundName }}</h4>
-            <div class="slot"><mp-match-card [m]="f" [pairs]="pairs()" [admin]="admin()" (click)="open(f)" /></div>
+            <div class="slot" [style.width.px]="fit().width"><mp-match-card [m]="f" [pairs]="pairs()" [admin]="admin()" (click)="open(f)" /></div>
             @if (champion(f); as c) { <div class="champ">{{ 'Campeones:' | tr }} <b>{{ c }}</b></div> }
           </div>
         }
@@ -62,7 +63,7 @@ interface DrawLayout {
     .draw + .draw { margin-top: 36px; padding-top: 28px; border-top: 1px solid var(--rule); }
     .draw-title { font-size: 1.3rem; font-weight: 400; color: var(--ink); margin-bottom: 8px; }
     .canvas { position: relative; margin: 0 auto; }
-    .col-title { position: absolute; top: 0; width: ${W}px; text-align: center; font: 500 11px var(--body); letter-spacing: .2em; color: var(--ink-2); text-transform: uppercase; }
+    .col-title { position: absolute; top: 0; text-align: center; font: 500 11px var(--body); letter-spacing: .2em; color: var(--ink-2); text-transform: uppercase; }
     .col-title.cons { color: var(--gold-ink); }
     .col-title.start { color: var(--ink); }
     .lines { position: absolute; left: 0; pointer-events: none; overflow: visible; }
@@ -70,7 +71,7 @@ interface DrawLayout {
     .finals { display: flex; gap: 32px; justify-content: center; flex-wrap: wrap; margin-top: 40px; padding-top: 28px; border-top: 1px solid var(--gold); }
     .final { display: flex; flex-direction: column; align-items: center; gap: 10px; }
     .final h4 { margin: 0; color: var(--gold-ink); font: 500 .8rem var(--body); text-transform: uppercase; letter-spacing: .3em; }
-    .final .slot { position: relative; width: ${W}px; height: ${H}px; }
+    .final .slot { position: relative; height: ${H}px; }
     .champ { font-size: .9rem; color: var(--ink-2); }
     .champ b { background: var(--gold-grad); color: var(--night); padding: 2px 8px; border-radius: 999px; font-weight: 600; }
   `],
@@ -81,13 +82,17 @@ export class BracketComponent {
   matchClick = output<MatchView>();
 
   pairs = computed(() => new Map<string, BoardPair>(this.board().pairs.map(p => [p.id, p])));
+  /** Ancho de tarjeta y letra de los nombres, iguales en toda la categoría. */
+  fit = computed(() => boardFit(this.board().pairs));
+  cardVars = computed(() => cardVars(this.fit()));
 
   finals = computed(() => this.board().matches.filter(m => m.stage === 'FINAL' || m.stage === 'CONSOLATION_FINAL'));
 
   draws = computed<DrawLayout[]>(() => {
     const ms = this.board().matches.filter(m => m.stage === 'MAIN' || m.stage === 'CONSOLATION');
     const labels = [...new Set(ms.map(m => m.drawLabel ?? ''))].sort();
-    return labels.map(l => layout(ms.filter(m => (m.drawLabel ?? '') === l), l || undefined));
+    const w = this.fit().width;
+    return labels.map(l => layout(ms.filter(m => (m.drawLabel ?? '') === l), w, l || undefined));
   });
 
   open(m: MatchView) {
@@ -101,7 +106,7 @@ export class BracketComponent {
   }
 }
 
-function layout(ms: MatchView[], label?: string): DrawLayout {
+function layout(ms: MatchView[], W: number, label?: string): DrawLayout {
   const r1 = Math.max(1, ms.filter(m => m.stage === 'MAIN' && m.round === 1).length);
   const placedRaw = ms.map(m => {
     let col: number, yc: number;

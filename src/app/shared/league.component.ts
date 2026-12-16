@@ -4,6 +4,7 @@ import { dayName, hhmm } from '../core/format';
 import { MatchCardComponent } from './match-card.component';
 import { TrPipe } from '../core/tr.pipe';
 import { tr } from '../core/i18n';
+import { boardFit, cardVars } from './name-fit';
 
 interface Group { label: string; pairs: BoardPair[]; cells: Map<string, MatchView>; }
 
@@ -11,6 +12,7 @@ interface Group { label: string; pairs: BoardPair[]; cells: Map<string, MatchVie
 @Component({
   selector: 'mp-league',
   imports: [TrPipe, MatchCardComponent],
+  host: { '[style]': 'cardVars()' },
   template: `
     <div class="groups" [class.two]="groups().length > 1">
       @for (g of groups(); track g.label) {
@@ -76,7 +78,7 @@ interface Group { label: string; pairs: BoardPair[]; cells: Map<string, MatchVie
         @for (f of finals(); track f.id) {
           <div class="final">
             <h4>{{ f.roundName }}</h4>
-            <div class="slot"><mp-match-card [m]="f" [pairs]="pairMap()" [admin]="admin()" (click)="open(f)" /></div>
+            <div class="slot" [style.width.px]="fit().width"><mp-match-card [m]="f" [pairs]="pairMap()" [admin]="admin()" (click)="open(f)" /></div>
           </div>
         }
       </section>
@@ -111,7 +113,7 @@ interface Group { label: string; pairs: BoardPair[]; cells: Map<string, MatchVie
     .finals { display: flex; gap: 32px; justify-content: center; flex-wrap: wrap; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--gold); }
     .final { display: flex; flex-direction: column; align-items: center; gap: 10px; }
     .final h4 { margin: 0; color: var(--gold-ink); font: 500 .8rem var(--body); text-transform: uppercase; letter-spacing: .3em; }
-    .final .slot { position: relative; width: 214px; height: 68px; }
+    .final .slot { position: relative; height: 68px; }
     .rule { margin-top: 16px; }
   `],
 })
@@ -121,6 +123,8 @@ export class LeagueComponent {
   matchClick = output<MatchView>();
 
   pairMap = computed(() => new Map(this.board().pairs.map(p => [p.id, p])));
+  fit = computed(() => boardFit(this.board().pairs));
+  cardVars = computed(() => cardVars(this.fit()));
   finals = computed(() => this.board().matches.filter(m => m.stage !== 'GROUP'));
 
   groups = computed<Group[]>(() => {

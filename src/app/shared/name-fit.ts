@@ -1,73 +1,56 @@
+import { BoardPair } from '../core/models';
+
 /**
- * Nombres de las parejas en las tarjetas del cuadro: si no caben en su línea, se reduce
- * un poco la letra (solo esa línea) en vez de cortarlos.
+ * Nombres completos en las tarjetas del cuadro, con el mismo aspecto en toda la categoría:
+ * las tarjetas se ensanchan lo justo para que quepa en una línea el nombre más largo; si ni
+ * con el ancho máximo cabe, toda la categoría usa la misma letra algo más pequeña.
  */
 
-export const NAME_FONT = 11.5;   // px, la letra normal de la línea
-export const NAME_MIN_FONT = 9;  // px, por debajo no se reduce (queda «…» y el título)
-const LETTER_SPACING = 0.02;     // em, el de la línea normal (al reducir se quita)
+export const NAME_FONT = 11.5;     // px, la letra normal de los nombres
+export const NAME_MIN_FONT = 9.5;  // px, por debajo no se reduce (queda «…» y el título)
+export const CARD_W = 214;         // px, el ancho normal de la tarjeta
+export const CARD_MAX_W = 330;     // px, lo más que se ensancha
+const LETTER_SPACING = 0.02;       // em
+/** Lo que ocupa la tarjeta además del nombre: bordes 2, relleno 14, dos sets 40, punto del ganador 12. */
+export const CARD_FIXED = 2 + 14 + 40 + 12;
 
-/** Tamaño de letra para que un texto que mide `width` px a NAME_FONT quepa en `avail` px; null si ya cabe. */
-export function fitFont(width: number, avail: number): number | null {
-  if (width <= avail || avail <= 0) return null;
-  const size = Math.floor(NAME_FONT * (avail / width) * 10) / 10;
-  return Math.max(NAME_MIN_FONT, size);
+export interface BoardFit { width: number; font: number; }
+export const DEFAULT_FIT: BoardFit = { width: CARD_W, font: NAME_FONT };
+
+/** Ancho de tarjeta y letra para que quepa un nombre que mide `longest` px a NAME_FONT. */
+export function fitFor(longest: number): BoardFit {
+  const need = Math.ceil(longest + CARD_FIXED);
+  if (need <= CARD_W) return DEFAULT_FIT;
+  if (need <= CARD_MAX_W) return { width: need, font: NAME_FONT };
+  const font = Math.floor(NAME_FONT * (CARD_MAX_W - CARD_FIXED) / longest * 10) / 10;
+  return { width: CARD_MAX_W, font: Math.max(NAME_MIN_FONT, font) };
 }
 
 let ctx: CanvasRenderingContext2D | null | undefined;
-const cache = new Map<string, number>();
 
-/**
- * Ancho en px del nombre tal como se pinta (mayúsculas, Barlow, NAME_FONT) sin el espaciado
- * entre letras; null si no se puede medir (sin navegador).
- */
-export function measureName(text: string, bold: boolean): number | null {
+/** Ancho en px del nombre como se pinta (mayúsculas, Barlow en negrita, NAME_FONT); null sin navegador. */
+export function measureName(text: string): number | null {
   if (ctx === undefined) {
     ctx = typeof document === 'undefined' ? null : document.createElement('canvas').getContext('2d');
   }
   if (!ctx) return null;
-  const key = (bold ? 'b|' : 'n|') + text;
-  let w = cache.get(key);
-  if (w === undefined) {
-    ctx.font = `${bold ? 700 : 500} ${NAME_FONT}px Barlow, system-ui, sans-serif`;
-    w = ctx.measureText(text.toUpperCase()).width;
-    if (cache.size > 2000) cache.clear();
-    cache.set(key, w);
+  ctx.font = `700 ${NAME_FONT}px Barlow, system-ui, sans-serif`;
+  // espaciado entre letras y un 3 % de margen por si la fuente aún no ha cargado
+  return (ctx.measureText(text.toUpperCase()).width + text.length * LETTER_SPACING * NAME_FONT) * 1.03;
+}
+
+/** Ancho de tarjeta y letra de una categoría según sus parejas. */
+export function boardFit(pairs: BoardPair[]): BoardFit {
+  let longest = 0;
+  for (const p of pairs) {
+    const w = measureName(`${p.player1} - ${p.player2}`);
+    if (w === null) return DEFAULT_FIT;
+    longest = Math.max(longest, w);
   }
-  return w;
+  return fitFor(longest);
 }
 
-/** Ancho a NAME_FONT con el espaciado normal y un 3 % de margen (por si la fuente aún no ha cargado). */
-function widthOf(text: string, bold: boolean): number | null {
-  const w = measureName(text, bold);
-  return w === null ? null : (w + text.length * LETTER_SPACING * NAME_FONT) * 1.03;
-}
-
-/** Tamaño de letra para la línea del nombre (null = la normal). */
-export function nameFont(text: string, bold: boolean, avail: number): number | null {
-  const width = widthOf(text, bold);
-  return width === null ? null : fitFont(width, avail);
-}
-
-export const ONE_LINE_MIN = 9.5;  // px: con menos, mejor un jugador en cada renglón
-export const STACK_FONT = 10;     // px: letra de los dos renglones
-
-export interface NameFit { size: number; stack: boolean; }
-
-/**
- * Cómo pintar el nombre de una pareja en su línea: null si cabe tal cual; letra algo más
- * pequeña si así cabe en un renglón; y si ni así, un jugador en cada renglón (misma altura).
- */
-export function pairFit(player1: string, player2: string, bold: boolean, avail: number): NameFit | null {
-  const one = widthOf(`${player1} - ${player2}`, bold);
-  if (one === null) return null;
-  const size = fitFont(one, avail);
-  if (size === null) return null;
-  if (size >= ONE_LINE_MIN) return { size, stack: false };
-  return { size: stackFont(Math.max(widthOf(player1, bold)!, widthOf(player2, bold)!), avail), stack: true };
-}
-
-/** Letra de los dos renglones: STACK_FONT o menos si el jugador más largo no cabe (mínimo NAME_MIN_FONT). */
-export function stackFont(longest: number, avail: number): number {
-  return Math.min(STACK_FONT, fitFont(longest, avail) ?? STACK_FONT);
+/** Variables CSS para el contenedor de las tarjetas (las lee mp-match-card). */
+export function cardVars(f: BoardFit): Record<string, string> {
+  return { '--card-w': f.width + 'px', '--name-fs': f.font + 'px' };
 }
