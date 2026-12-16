@@ -77,7 +77,7 @@ import { NameFit, pairFit } from './name-fit';
     .line { display: flex; align-items: stretch; height: 22px; border-top: 1px solid var(--rule-2); }
     .line .name { flex: 1; padding: 0 7px; display: flex; align-items: center; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 500; color: var(--ink); text-transform: uppercase; font-size: 11.5px; letter-spacing: .02em; }
     .line .name.fit { letter-spacing: 0; }
-    .line .name.stack { flex-direction: column; align-items: flex-start; justify-content: center; line-height: 1; }
+    .line .name.stack { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; line-height: 1.05; }
     .line .name.stack > span { flex: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
     .line.win .name.stack { position: relative; padding-right: 18px; }
     .line.win .name.stack::after { position: absolute; right: 6px; top: calc(50% - 3px); margin: 0; }
