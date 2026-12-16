@@ -37,11 +37,37 @@ export function measureName(text: string, bold: boolean): number | null {
   return w;
 }
 
+/** Ancho a NAME_FONT con el espaciado normal y un 3 % de margen (por si la fuente aún no ha cargado). */
+function widthOf(text: string, bold: boolean): number | null {
+  const w = measureName(text, bold);
+  return w === null ? null : (w + text.length * LETTER_SPACING * NAME_FONT) * 1.03;
+}
+
 /** Tamaño de letra para la línea del nombre (null = la normal). */
 export function nameFont(text: string, bold: boolean, avail: number): number | null {
-  const w = measureName(text, bold);
-  if (w === null) return null;
-  // con el espaciado normal de la línea; un 3 % de margen por si la fuente aún no ha cargado
-  const width = (w + text.length * LETTER_SPACING * NAME_FONT) * 1.03;
-  return fitFont(width, avail);
+  const width = widthOf(text, bold);
+  return width === null ? null : fitFont(width, avail);
+}
+
+export const ONE_LINE_MIN = 9.5;  // px: con menos, mejor un jugador en cada renglón
+export const STACK_FONT = 10;     // px: letra de los dos renglones
+
+export interface NameFit { size: number; stack: boolean; }
+
+/**
+ * Cómo pintar el nombre de una pareja en su línea: null si cabe tal cual; letra algo más
+ * pequeña si así cabe en un renglón; y si ni así, un jugador en cada renglón (misma altura).
+ */
+export function pairFit(player1: string, player2: string, bold: boolean, avail: number): NameFit | null {
+  const one = widthOf(`${player1} - ${player2}`, bold);
+  if (one === null) return null;
+  const size = fitFont(one, avail);
+  if (size === null) return null;
+  if (size >= ONE_LINE_MIN) return { size, stack: false };
+  return { size: stackFont(Math.max(widthOf(player1, bold)!, widthOf(player2, bold)!), avail), stack: true };
+}
+
+/** Letra de los dos renglones: STACK_FONT o menos si el jugador más largo no cabe (mínimo NAME_MIN_FONT). */
+export function stackFont(longest: number, avail: number): number {
+  return Math.min(STACK_FONT, fitFont(longest, avail) ?? STACK_FONT);
 }
