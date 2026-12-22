@@ -20,6 +20,7 @@ import { SetupGuideComponent } from './setup-guide.component';
 import { CourtsTabComponent } from './courts-tab.component';
 import { PaymentsTabComponent } from './payments-tab.component';
 import { ConflictsDialogComponent, NoSlotMatch } from './conflicts-dialog.component';
+import { AdjustDialogComponent } from './adjust-dialog.component';
 import { TrPipe } from '../../core/tr.pipe';
 import { tr } from '../../core/i18n';
 
@@ -32,7 +33,7 @@ const REFRESH_MS = 30_000;
 @Component({
   selector: 'mp-tournament',
   imports: [TrPipe, LoadingComponent, RouterLink, SettingsTabComponent, CategoriesTabComponent, PairsTabComponent, DrawsTabComponent,
-    ScheduleComponent, SponsorsTabComponent, MatchDialogComponent, DrawStatusComponent, ExportMenuComponent, CourtsTabComponent, ConflictsDialogComponent, PaymentsTabComponent, QrDialogComponent, SetupGuideComponent],
+    ScheduleComponent, SponsorsTabComponent, MatchDialogComponent, DrawStatusComponent, ExportMenuComponent, CourtsTabComponent, AdjustDialogComponent, ConflictsDialogComponent, PaymentsTabComponent, QrDialogComponent, SetupGuideComponent],
   template: `
     <div class="page">
       @if (t(); as tt) {
@@ -100,6 +101,12 @@ const REFRESH_MS = 30_000;
           @case ('schedule') {
             @if (board(); as b) {
               <p class="muted small">{{ 'Pulsa en un partido para empezarlo en una pista, cambiar su día u hora o meter el resultado.' | tr }}</p>
+              @if (hasMatches()) {
+                <div class="sched-tools">
+                  <button class="btn ghost sm" (click)="adjusting.set(true)">{{ 'Ajustar horario' | tr }}</button>
+                  <button class="btn ghost sm" (click)="conflictsFor.set({ matchId: null })">{{ 'Ver parejas con problemas' | tr }}</button>
+                </div>
+              }
               <mp-schedule [board]="b" [admin]="true" (matchClick)="selected.set($event)" />
             }
           }
@@ -113,8 +120,9 @@ const REFRESH_MS = 30_000;
         @if (qr() && hasDraws()) { <mp-qr-dialog [t]="tt" [club]="club()" (closed)="qr.set(false)" /> }
         @if (conflictsFor(); as cf) {
           <mp-conflicts-dialog [t]="tt" [focusMatchId]="cf.matchId" [noSlot]="noSlot()" (closed)="onConflictsClosed($event)"
-                               (editPair)="openPair($event)" />
+                               (editPair)="openPair($event)" (adjust)="onConflictsClosed($event); adjusting.set(true)" />
         }
+        @if (adjusting()) { <mp-adjust-dialog [t]="tt" (closed)="adjusting.set(false); $event && reload()" /> }
       } @else { <mp-loading [text]="'Cargando torneo…' | tr" /> }
     </div>
   `,
@@ -125,6 +133,7 @@ const REFRESH_MS = 30_000;
     .count { font-size: .78rem; color: var(--ink-3); margin-left: 4px; }
     .tabs .chip { margin-left: 6px; }
     .tab-live { margin-left: 6px; font-size: .74rem; vertical-align: middle; }
+    .sched-tools { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
     .next { margin-bottom: 18px; }
     .conflicts-bar { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 18px; }
   `],
@@ -148,6 +157,8 @@ export class TournamentPage implements OnInit, OnDestroy {
   /** Guía de configuración: se abre sola al entrar mientras el club no la termine. */
   guide = signal(false);
   hasDraws = computed(() => !!this.t()?.categories.some(c => c.drawGenerated));
+  /** Ventana «Ajustar horario» abierta. */
+  adjusting = signal(false);
   /** Pareja a abrir en la pestaña Parejas. */
   pairToOpen = signal<{ categoryId: string; pairId: string } | null>(null);
   /** Partidos pendientes con avisos de horario. */

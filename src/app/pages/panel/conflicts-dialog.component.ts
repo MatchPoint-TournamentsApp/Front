@@ -11,6 +11,9 @@ import { tr } from '../../core/i18n';
 /** Partido sin hueco en el horario (puede no tener parejas todavía, p. ej. una final). */
 export interface NoSlotMatch { id: string; number: number; roundName?: string; categoryName: string; reason: string; }
 
+/** Problema con las restricciones de la pareja (los demás son de un jugador en dos partidos). */
+const restriction = (m: ConflictMatch) => m.reason.startsWith('No puede');
+
 /**
  * Parejas con problemas de horario: partidos que ya juegan (seguro) o a los que pueden llegar (posible)
  * a una hora en la que no pueden. Contacto directo y acciones para resolverlo. Solo para el club.
@@ -70,7 +73,8 @@ export interface NoSlotMatch { id: string; number: number; roundName?: string; c
                     <li [class.sure]="m.sure">
                       <span class="tag">{{ (m.sure ? 'Seguro' : 'Posible') | tr }}</span>
                       <span><b>{{ when(m) }}</b> · {{ 'P{n}' | tr: { n: m.number } }}@if (m.roundName) { · {{ m.roundName }} }
-                        @if (!m.sure) { <span class="muted"> {{ '(si llegan a este partido)' | tr }}</span> }</span>
+                        @if (m.chance && !m.sure) { <span class="muted"> {{ '({n} % de probabilidad)' | tr: { n: m.chance } }}</span> }
+                        @else if (!m.sure) { <span class="muted"> {{ '(si llegan a este partido)' | tr }}</span> }</span>
                       <span class="reason">{{ m.reason }}</span>
                     </li>
                   }
@@ -101,6 +105,7 @@ export interface NoSlotMatch { id: string; number: number; roundName?: string; c
 
         <div class="modal-foot">
           <button class="btn ghost" (click)="closed.emit(changed)">{{ 'Cerrar' | tr }}</button>
+          @if (hasClashes()) { <button class="btn" [class.ghost]="!t().drawSealed" (click)="adjust.emit(changed)" [disabled]="busy()">{{ 'Ajustar horario' | tr }}</button> }
           @if (!t().drawSealed) { <button class="btn" (click)="reschedule()" [disabled]="busy()">{{ 'Reprogramar horarios' | tr }}</button> }
         </div>
       </div>
@@ -143,7 +148,12 @@ export class ConflictsDialogComponent implements OnInit {
   closed = output<boolean>();
   editPair = output<{ categoryId: string; pairId: string }>();
 
+  /** Abrir «Ajustar horario» (con lo mismo que closed: si algo ha cambiado). */
+  adjust = output<boolean>();
+
   conflicts = signal<PairConflict[]>([]);
+  /** Hay jugadores que coinciden o pueden coincidir en dos partidos: se intenta quitar moviendo solo horas. */
+  hasClashes = computed(() => this.conflicts().some(c => c.matches.some(m => !restriction(m))));
   loading = signal(true);
   busy = signal(false);
   matchId = signal<string | null>(null);
@@ -172,7 +182,8 @@ export class ConflictsDialogComponent implements OnInit {
 
   /** Mensaje ya escrito para el jugador con el primer partido problemático. */
   private message(pc: PairConflict) {
-    const m = pc.matches[0];
+    const m = pc.matches.find(restriction);
+    if (!m) return tr('Hola, te escribimos del torneo «{t}» ({c}) por el horario de vuestros partidos.', { t: this.t().name, c: pc.categoryName });
     return tr('Hola, te escribimos del torneo «{t}» ({c}). Tenéis un partido el {w} y nos indicasteis que a esa hora no podéis. ¿Podríais confirmarnos vuestra disponibilidad?',
       { t: this.t().name, c: pc.categoryName, w: this.when(m) });
   }

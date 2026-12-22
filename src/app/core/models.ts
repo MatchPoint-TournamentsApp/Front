@@ -135,7 +135,19 @@ export interface MatchView {
 }
 /** Pareja con problemas de horario (solo el club: incluye contacto). */
 export interface ConflictPlayer { fullName: string; phone?: string; email?: string; }
-export interface ConflictMatch { matchId: string; number: number; roundName?: string; playDate: string; startTime: string; sure: boolean; reason: string; }
+export interface ConflictMatch { matchId: string; number: number; roundName?: string; playDate: string; startTime: string; sure: boolean; reason: string;
+  /** Jugador que puede coincidir en dos partidos: probabilidad de que pase (%). */
+  chance?: number | null; }
+/** Cambio de hora que propone «Ajustar horario». */
+export interface AdjustMove {
+  matchId: string; number: number; roundName?: string; categoryName: string; pair1?: string | null; pair2?: string | null;
+  fromDate: string; fromTime: string; toDate: string; toTime: string;
+}
+export interface AdjustPlan {
+  moves: AdjustMove[]; clashesBefore: number; clashesAfter: number; sureBefore: number; sureAfter: number;
+  /** Jugadores que aún podrían coincidir en dos partidos. */
+  stillClashing: string[];
+}
 export interface PairConflict { pairId: string; categoryId: string; categoryName: string; player1: ConflictPlayer; player2: ConflictPlayer; matches: ConflictMatch[]; }
 /** Pago de inscripción de un jugador de una pareja (slot 1 o 2). */
 export interface PlayerPayment {

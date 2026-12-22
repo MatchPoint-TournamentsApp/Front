@@ -100,6 +100,10 @@ export class ApiService {
   /** Parejas con problemas de horario (restricciones o jugador en dos partidos). */
   conflicts(tid: string) { return this.get<M.PairConflict[]>(`/tournaments/${tid}/conflicts`); }
   reschedule(tid: string) { return this.post<M.DrawSummary>(`/tournaments/${tid}/reschedule`); }
+  /** Cambios de hora que evitan que un jugador coincida en dos partidos (no guarda nada). */
+  previewAdjust(tid: string, includeFixed: boolean) { return this.get<M.AdjustPlan>(`/tournaments/${tid}/schedule/adjust?includeFixed=${includeFixed}`); }
+  /** Aplica los cambios vistos; si el horario ha cambiado desde entonces, falla y hay que verlos otra vez. */
+  applyAdjust(tid: string, includeFixed: boolean, moves: M.AdjustMove[]) { return this.post<M.AdjustPlan>(`/tournaments/${tid}/schedule/adjust`, { includeFixed, moves }); }
   /** Candado de los cuadros: con él puesto hace falta la contraseña para regenerar o reprogramar. */
   lockDraws(tid: string, password: string) { return this.post<void>(`/tournaments/${tid}/draw/lock`, { password }); }
   unlockDraws(tid: string, password: string) { return this.post<void>(`/tournaments/${tid}/draw/unlock`, { password }); }
