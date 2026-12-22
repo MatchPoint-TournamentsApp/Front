@@ -7,6 +7,7 @@ import { dayName, hhmm, shortDate } from '../../core/format';
 import { ToastService } from '../../core/toast.service';
 import { TrPipe } from '../../core/tr.pipe';
 import { tr } from '../../core/i18n';
+import { CourtGroup } from './court-warnings';
 
 /** Partido sin hueco en el horario (puede no tener parejas todavía, p. ej. una final). */
 export interface NoSlotMatch { id: string; number: number; roundName?: string; categoryName: string; reason: string; }
@@ -53,8 +54,22 @@ const restriction = (m: ConflictMatch) => m.reason.startsWith('No puede');
           </section>
         }
 
+        @if (courtsShown().length) {
+          <section class="noslot">
+            <h4>{{ 'Más partidos que pistas a la misma hora' | tr }}</h4>
+            <ul class="matches">
+              @for (g of courtsShown(); track g.key) {
+                <li class="sure"><span class="tag">{{ 'Pistas' | tr }}</span>
+                  <span><b>{{ when(g) }}</b> · {{ (g.courts === 1 ? '{n} partidos a la vez y solo hay 1 pista' : '{n} partidos a la vez y solo hay {p} pistas') | tr: { n: g.together, p: g.courts } }}</span>
+                  <span class="list-m">@for (m of g.matches; track m.id) { <span>{{ m.categoryName }} · {{ 'P{n}' | tr: { n: m.number } }}@if (m.roundName) { · {{ m.roundName }} }</span> }</span></li>
+              }
+            </ul>
+            <p class="small muted">{{ 'Mueve alguno a otra hora desde la pestaña Horario: el aviso se quita solo.' | tr }}</p>
+          </section>
+        }
+
         @if (loading()) { <mp-loading [text]="'Buscando conflictos…' | tr" [inline]="true" /> }
-        @else if (!shown().length && noSlot().length && !matchId()) {
+        @else if (!shown().length && ((noSlot().length && !matchId()) || courtsShown().length)) {
           <div class="notice ok-box">{{ 'Ninguna pareja tiene problemas con sus restricciones.' | tr }}</div>
         } @else if (!shown().length) {
           <div class="notice ok-box"><b>{{ 'No hay parejas con problemas.' | tr }}</b> {{ 'Todos los partidos respetan las restricciones de las parejas.' | tr }}</div>
@@ -115,6 +130,7 @@ const restriction = (m: ConflictMatch) => m.reason.startsWith('No puede');
     .wide-ish { width: min(760px, 100%); }
     .noslot { border: 1px solid var(--rule); border-left: 3px solid var(--danger); border-radius: var(--r-md); padding: 12px 14px; background: #fff; margin-bottom: 12px; }
     .noslot h4 { margin: 0; }
+    .list-m { grid-column: 2; display: flex; flex-direction: column; gap: 2px; color: var(--ink-2); font-size: .84rem; }
     .filter { justify-content: space-between; background: var(--glass); border-radius: var(--r-md); padding: 8px 12px; margin-bottom: 12px; }
     .ok-box { border-left-color: var(--ok); }
     .list { display: flex; flex-direction: column; gap: 12px; }
@@ -144,6 +160,8 @@ export class ConflictsDialogComponent implements OnInit {
   focusMatchId = input<string | null>(null);
   /** Partidos sin hueco en el horario (no salen por pareja si aún no tienen parejas). */
   noSlot = input<NoSlotMatch[]>([]);
+  /** Horas con más partidos a la vez que pistas. */
+  courts = input<CourtGroup[]>([]);
   /** true si algo ha cambiado (hay que recargar el torneo). */
   closed = output<boolean>();
   editPair = output<{ categoryId: string; pairId: string }>();
@@ -164,6 +182,12 @@ export class ConflictsDialogComponent implements OnInit {
     return id ? this.conflicts().filter(c => c.matches.some(m => m.matchId === id)) : this.conflicts();
   });
 
+  /** Las del partido seleccionado o, sin él, todas. */
+  courtsShown = computed(() => {
+    const id = this.matchId();
+    return id ? this.courts().filter(g => g.matches.some(m => m.id === id)) : this.courts();
+  });
+
   ngOnInit() {
     this.matchId.set(this.focusMatchId());
     this.load();
@@ -176,7 +200,7 @@ export class ConflictsDialogComponent implements OnInit {
     finally { this.loading.set(false); }
   }
 
-  when(m: ConflictMatch) { return `${dayName(m.playDate)} ${shortDate(m.playDate)} ${hhmm(m.startTime)}`; }
+  when(m: { playDate: string; startTime: string }) { return `${dayName(m.playDate)} ${shortDate(m.playDate)} ${hhmm(m.startTime)}`; }
   digits(phone: string) { return phone.replace(/[^\d+]/g, ''); }
   hasContact(pc: PairConflict) { return !!(pc.player1.phone || pc.player1.email || pc.player2.phone || pc.player2.email); }
 

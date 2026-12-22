@@ -19,6 +19,7 @@ import { QrDialogComponent } from './qr-dialog.component';
 import { SetupGuideComponent } from './setup-guide.component';
 import { CourtsTabComponent } from './courts-tab.component';
 import { PaymentsTabComponent } from './payments-tab.component';
+import { courtGroups } from './court-warnings';
 import { ConflictsDialogComponent, NoSlotMatch } from './conflicts-dialog.component';
 import { AdjustDialogComponent } from './adjust-dialog.component';
 import { TrPipe } from '../../core/tr.pipe';
@@ -119,7 +120,7 @@ const REFRESH_MS = 30_000;
         @if (guide()) { <mp-setup-guide [t]="tt" [club]="club()" (changed)="reload(true)" (closed)="guideClosed($event.done)" /> }
         @if (qr() && hasDraws()) { <mp-qr-dialog [t]="tt" [club]="club()" (closed)="qr.set(false)" /> }
         @if (conflictsFor(); as cf) {
-          <mp-conflicts-dialog [t]="tt" [focusMatchId]="cf.matchId" [noSlot]="noSlot()" (closed)="onConflictsClosed($event)"
+          <mp-conflicts-dialog [t]="tt" [focusMatchId]="cf.matchId" [noSlot]="noSlot()" [courts]="courts()" (closed)="onConflictsClosed($event)"
                                (editPair)="openPair($event)" (adjust)="onConflictsClosed($event); adjusting.set(true)" />
         }
         @if (adjusting()) { <mp-adjust-dialog [t]="tt" (closed)="adjusting.set(false); $event && reload()" /> }
@@ -168,6 +169,8 @@ export class TournamentPage implements OnInit, OnDestroy {
   noSlot = computed<NoSlotMatch[]>(() => this.board()?.categories.flatMap(c => c.matches
     .filter(m => m.status === 'PENDING' && m.warning && !m.playDate)
     .map(m => ({ id: m.id, number: m.number, roundName: m.roundName, categoryName: c.category.name, reason: m.warning! }))) ?? []);
+  /** Horas con más partidos a la vez que pistas. */
+  courts = computed(() => courtGroups(this.board()));
   /** Apartados de Ajustes editados y sin guardar. */
   unsaved = signal<string[]>([]);
 
