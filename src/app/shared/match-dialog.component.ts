@@ -380,10 +380,9 @@ export class MatchDialogComponent implements OnInit {
 
   async saveResult() {
     let body: { sets?: number[][]; walkover: boolean; winnerPairId?: string; secondChance?: boolean };
-    const second = this.walkover && this.secondChance && this.canSecondChance();
     if (this.walkover) {
       if (!this.woWinner) { this.toast.error(tr('Elige qué pareja gana por W.O.')); return; }
-      body = { walkover: true, winnerPairId: this.woWinner, secondChance: second };
+      body = { walkover: true, winnerPairId: this.woWinner, secondChance: this.secondChance && this.canSecondChance() };
     } else {
       const sets = this.sets.filter(s => s[0] !== null && s[0] !== undefined && s[1] !== null && s[1] !== undefined && (s[0] as unknown) !== '' && (s[1] as unknown) !== '')
         .map(s => [Number(s[0]), Number(s[1])]);
@@ -402,36 +401,7 @@ export class MatchDialogComponent implements OnInit {
       }
       body = { walkover: false, sets };
     }
-    await this.run(async () => {
-      await this.api.saveResult(this.m().id, body);
-      if (second) await this.moveConsolation();
-    }, tr('Resultado guardado'));
-  }
-
-  /** El partido de consolación tiene que empezar cuando la pareja del W.O. acabe el siguiente: propone la hora y el club decide. */
-  private async moveConsolation() {
-    // el resultado ya está guardado: un fallo aquí se avisa, pero no lo deshace
-    try {
-      const s = await this.api.secondChance(this.m().id);
-      if (!s) return;
-      const v = { n: s.number, a: s.afterNumber };
-      const last = s.lastRound ? '\n\n' + tr('Es la final de consolación: si esta pareja gana P{a}, su rival de P{n} se quedará sin ese partido.', v) : '';
-      if (!s.needed) {
-        if (last) await this.confirm.ask({ title: tr('Opción de consolación guardada'), message: last.trim(), ok: tr('Entendido'), cancel: '' });
-        return;
-      }
-      const from = `${this.dayLabel(s.fromDate!)} ${hhmm(s.fromTime)}`;
-      if (!s.toDate || !s.toTime) {
-        await this.confirm.ask({ title: tr('P{n} necesita otra hora', v), ok: tr('Entendido'), cancel: '',
-          message: tr('P{n} ({d}) tiene que jugarse después de P{a} y no hay ningún hueco libre antes de la ronda siguiente. Cámbiale la hora a mano en «Día y hora».', { ...v, d: from }) + last });
-        return;
-      }
-      const to = `${this.dayLabel(s.toDate)} ${hhmm(s.toTime)}`;
-      if (!(await this.confirm.ask({ title: tr('¿Cambiar la hora de P{n}?', v), ok: tr('Cambiar la hora'), cancel: tr('Dejarlo como está'),
-        message: tr('P{n} es el partido de consolación de esta pareja y tiene que jugarse después de P{a}.', v) + `\n\n${from}  →  ${to}` + last }))) return;
-      const locked = this.cat()?.matches.find(x => x.id === s.matchId)?.locked ?? false;
-      await this.api.scheduleMatch(s.matchId, { playDate: s.toDate, startTime: s.toTime, locked });
-    } catch (e) { this.toast.error(e); }
+    await this.run(() => this.api.saveResult(this.m().id, body), tr('Resultado guardado'));
   }
 
   async clear() {

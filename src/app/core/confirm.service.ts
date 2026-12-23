@@ -6,7 +6,7 @@ export interface ConfirmRequest {
   message?: string;
   /** Texto del botón de aceptar (por defecto "Continuar"). */
   ok?: string;
-  /** Texto del otro botón (por defecto "Cancelar"; vacío = solo el de aceptar). */
+  /** Texto del otro botón (por defecto "Cancelar"). */
   cancel?: string;
   /** Acción destructiva: el botón de aceptar se muestra en rojo. */
   danger?: boolean;

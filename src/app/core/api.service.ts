@@ -110,8 +110,6 @@ export class ApiService {
   saveResult(matchId: string, b: { sets?: number[][]; walkover: boolean; winnerPairId?: string; secondChance?: boolean }) {
     return this.put<M.CategoryBoard>(`/matches/${matchId}/result`, b);
   }
-  /** Si hay que mover el partido de consolación que espera a la pareja que ganó este por W.O. (no guarda nada). */
-  secondChance(matchId: string) { return this.get<M.SecondChance | null>(`/matches/${matchId}/second-chance`); }
   clearResult(matchId: string) { return this.del<M.CategoryBoard>(`/matches/${matchId}/result`); }
   scheduleMatch(matchId: string, b: { playDate?: string | null; startTime?: string | null; locked?: boolean }) {
     return this.put<M.MatchView>(`/matches/${matchId}/schedule`, b);
