@@ -67,6 +67,8 @@ export interface Tournament {
   entryFee?: number; matchDurationMinutes: number; minRestMinutes: number; courtStaggerMinutes: number;
   splitThreshold: number; scoringFormat: string; primaryColor: string; publicVisible: boolean; courtIds: string[];
   days: Day[]; categories: Category[]; sponsors: Sponsor[];
+  /** La página pública enseña en directo los partidos en pista (sin valor = sí). */
+  liveVisible?: boolean;
   /** Guía de configuración terminada (si no, el panel la abre al entrar al torneo). */
   setupCompleted?: boolean;
   /** Cuadros bajo candado: hace falta la contraseña para volver a generarlos. */
@@ -104,7 +106,7 @@ export interface TournamentRequest {
   name: string; description?: string; rules?: string; organizerNotes?: string; startDate: string; endDate: string;
   matchDurationMinutes?: number; minRestMinutes?: number; courtStaggerMinutes?: number; splitThreshold?: number;
   entryFee?: number | null; scoringFormat?: string; primaryColor?: string; registrationOpen?: boolean;
-  onlinePaymentEnabled?: boolean; publicVisible?: boolean; courtIds?: string[]; matchFormat?: MatchFormat;
+  onlinePaymentEnabled?: boolean; publicVisible?: boolean; liveVisible?: boolean; courtIds?: string[]; matchFormat?: MatchFormat;
   entryFeeSecond?: number | null; entryFeeStudent?: number | null; entryFeeStudentSecond?: number | null;
 }
 export interface TrashedTournament { id: string; name: string; startDate: string; endDate: string; deletedAt: string; purgeAt: string; }

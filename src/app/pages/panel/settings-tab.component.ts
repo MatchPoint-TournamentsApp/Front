@@ -33,6 +33,8 @@ const SECTION_LABEL: Record<Section, string> = {
         <label class="switch"><input type="checkbox" [(ngModel)]="f.registrationOpen" (change)="saveGeneral()"> {{ 'Inscripción pública abierta' | tr }}</label>
         <small class="muted">{{ 'Con la inscripción abierta, las parejas se apuntan desde el enlace del torneo. Llegan como pendientes y tú las confirmas.' | tr }}</small>
         <label class="switch"><input type="checkbox" [(ngModel)]="f.publicVisible" (change)="saveGeneral()"> {{ 'Torneo visible para invitados' | tr }}</label>
+        <label class="switch"><input type="checkbox" [(ngModel)]="f.liveVisible" (change)="saveGeneral()"> {{ 'Mostrar en directo los partidos en pista' | tr }}</label>
+        <small class="muted">{{ 'Si lo desactivas, la página pública no enseña qué partidos se están jugando ni en qué pista. El panel, el modo TV y los resultados siguen igual.' | tr }}</small>
         <label class="switch"><input type="checkbox" disabled [ngModel]="false"> {{ 'Pago online de la inscripción' | tr }}</label>
         <small class="muted">{{ 'Próximamente: cobrar la inscripción al apuntarse.' | tr }}</small>
       </section>
@@ -320,7 +322,7 @@ export class SettingsTabComponent implements OnChanges, OnDestroy {
       courtStaggerMinutes: t.courtStaggerMinutes, splitThreshold: t.splitThreshold, entryFee: t.entryFee ?? null,
       entryFeeSecond: t.entryFeeSecond ?? null, entryFeeStudent: t.entryFeeStudent ?? null, entryFeeStudentSecond: t.entryFeeStudentSecond ?? null,
       scoringFormat: t.scoringFormat, primaryColor: t.primaryColor, registrationOpen: t.registrationOpen,
-      publicVisible: t.publicVisible,
+      publicVisible: t.publicVisible, liveVisible: t.liveVisible !== false,
     };
     if (!this.isDirty('days')) {
       this.days = t.days.map(d => ({ ...d, startTime: hhmm(d.startTime), endTime: hhmm(d.endTime),
