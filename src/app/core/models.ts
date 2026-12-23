@@ -167,7 +167,9 @@ export interface PlayerAccount {
 }
 export interface PlayerAccounts { priced: boolean; total?: number | null; paid?: number | null; pending?: number | null; players: PlayerAccount[]; }
 export interface CategoryPayments { categoryId: string; categoryName: string; players: PlayerPayment[]; }
-export interface BoardPair { id: string; player1: string; player2: string; seed?: number; groupLabel?: string; }
+export interface BoardPair { id: string; player1: string; player2: string; seed?: number; groupLabel?: string;
+  /** Nombre y primer apellido para el cuadro de honor (solo parejas que han jugado un partido final). */
+  podium1?: string | null; podium2?: string | null; }
 export interface Standing { pairId: string; played: number; won: number; lost: number; setsFor: number; setsAgainst: number; gamesFor: number; gamesAgainst: number; }
 export interface CategoryBoard { category: Category; pairs: BoardPair[]; matches: MatchView[]; standings: Record<string, Standing[]>; }
 export interface ClubPublic { id: string; name: string; address?: string; city?: string; logoUrl?: string; website?: string; instagram?: string; phone?: string; }

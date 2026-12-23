@@ -1,10 +1,13 @@
 import { BoardPair, CategoryBoard, MatchView } from '../core/models';
 
-/** Podio de una categoría para el cuadro de honor (nombres de pareja «Jugador 1 / Jugador 2»). */
+/** Los dos jugadores de una pareja, con nombre y primer apellido. */
+export type PodiumPair = [string, string];
+
+/** Podio de una categoría para el cuadro de honor. */
 export interface Podium {
-  first?: string;
-  second?: string;
-  third?: string;
+  first?: PodiumPair;
+  second?: PodiumPair;
+  third?: PodiumPair;
   /** El 3.º es el campeón de consolación (si no, el ganador del 3.º y 4.º puesto o el 3.º de la liguilla). */
   consolation: boolean;
   /** Hay al menos campeón. */
@@ -30,7 +33,10 @@ function last(matches: MatchView[], stage: MatchView['stage']) {
  */
 export function podium(cb: CategoryBoard): Podium {
   const names = new Map<string, BoardPair>(cb.pairs.map(p => [p.id, p]));
-  const name = (id?: string) => { const p = id ? names.get(id) : undefined; return p ? `${p.player1} / ${p.player2}` : undefined; };
+  const name = (id?: string): PodiumPair | undefined => {
+    const p = id ? names.get(id) : undefined;
+    return p ? [p.podium1 || p.player1, p.podium2 || p.player2] : undefined;
+  };
   const ms = cb.matches;
   const out: Podium = { consolation: false, done: false };
   if (!cb.category.drawGenerated || !ms.length) return out;
