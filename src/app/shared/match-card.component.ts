@@ -29,11 +29,11 @@ import { TrPipe } from '../core/tr.pipe';
           @if (mm.warning && admin()) { <span class="alert" [title]="mm.warning">!</span> }
         </div>
         <div class="line" [class.win]="isWinner(mm.slot1)">
-          <span class="name" [class.ph]="!mm.slot1.pairId" [attr.title]="mm.slot1.pairId ? label(mm.slot1) : null">{{ label(mm.slot1) }}</span>
+          <span class="name" [class.ph]="!mm.slot1.pairId" [attr.title]="mm.slot1.pairId || mm.slot1.onlyPairId ? label(mm.slot1) : null">{{ label(mm.slot1) }}</span>
           <span class="sets">@for (s of sets(); track $index) { <i [class.w]="s[0] > s[1]">{{ s[0] }}</i> } @empty { @if (mm.status === 'WALKOVER' && isWinner(mm.slot1)) { <i class="wo">W.O.</i> } @else { <i></i><i></i> } }</span>
         </div>
         <div class="line" [class.win]="isWinner(mm.slot2)">
-          <span class="name" [class.ph]="!mm.slot2.pairId" [attr.title]="mm.slot2.pairId ? label(mm.slot2) : null">{{ label(mm.slot2) }}</span>
+          <span class="name" [class.ph]="!mm.slot2.pairId" [attr.title]="mm.slot2.pairId || mm.slot2.onlyPairId ? label(mm.slot2) : null">{{ label(mm.slot2) }}</span>
           <span class="sets">@for (s of sets(); track $index) { <i [class.w]="s[1] > s[0]">{{ s[1] }}</i> } @empty { @if (mm.status === 'WALKOVER' && isWinner(mm.slot2)) { <i class="wo">W.O.</i> } @else { <i></i><i></i> } }</span>
         </div>
       </div>

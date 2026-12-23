@@ -78,6 +78,7 @@ export const WEB: Dict = {
   "Jornada {n}": ["Matchday {n}", "Jornada {n}", "Jornada {n}"],
   "Ronda de {n}": ["Round of {n}", "Ronda de {n}", "Ronda de {n}"],
   "Ganador P{n}": ["Winner M{n}", "Vencedor J{n}", "Guanyador P{n}"],
+  "{p} si pierden P{n}": ["{p} if they lose M{n}", "{p} se perderem J{n}", "{p} si perden P{n}"],
   "Perdedor P{n}": ["Loser M{n}", "Vencido J{n}", "Perdedor P{n}"],
   "Grupo {g}, n.º {n}": ["Group {g} #{n}", "Grupo {g}, n.º {n}", "Grup {g}, n.º {n}"],
   "P{n}": ["M{n}", "J{n}", "P{n}"],

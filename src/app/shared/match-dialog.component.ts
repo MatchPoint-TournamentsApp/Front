@@ -1,5 +1,5 @@
 import { LoadingComponent } from './loading.component';
-import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../core/api.service';
 import { ToastService } from '../core/toast.service';
@@ -10,6 +10,7 @@ import { dayName, hhmm, MATCH_FORMAT_LABEL, shortDate } from '../core/format';
 import { crossesMidnight, isLate } from '../core/playtime';
 import { locale, tr } from '../core/i18n';
 import { TrPipe } from '../core/tr.pipe';
+import { canGiveConsolation, consolationGiven, looksLikeNoShow } from './second-chance';
 
 /**
  * Ventana del organizador para un partido: pista (se elige al empezar a jugarlo),
@@ -131,6 +132,12 @@ import { TrPipe } from '../core/tr.pipe';
                 <label class="check"><input type="radio" name="wo" [value]="p1()!.id" [(ngModel)]="woWinner"> {{ 'Gana {p}' | tr: { p: label(p1()) } }}</label>
                 <label class="check"><input type="radio" name="wo" [value]="p2()!.id" [(ngModel)]="woWinner"> {{ 'Gana {p}' | tr: { p: label(p2()) } }}</label>
               </div>
+              @if (canSecondChance()) {
+                <div class="second-chance">
+                  <label class="switch"><input type="checkbox" [(ngModel)]="secondChance"> {{ 'Opción de consolación' | tr }}</label>
+                  <p class="tiny muted">{{ '{p} no ha llegado a jugar: si pierde su siguiente partido, irá a consolación. {q} queda fuera del torneo.' | tr: { p: label(winnerPair()), q: label(absentPair()) } }}</p>
+                </div>
+              }
             } @else {
               <table class="score">
                 <thead><tr><th></th><th>{{ 'Set {n}' | tr: { n: 1 } }}</th><th>{{ 'Set {n}' | tr: { n: 2 } }}</th><th>{{ threeSets() ? ('Set {n}' | tr: { n: 3 }) : 'Super TB' }}</th></tr></thead>
@@ -215,6 +222,8 @@ import { TrPipe } from '../core/tr.pipe';
     .player + .player { border-top: 1px solid var(--rule-2); padding-top: 10px; }
     .contact .num { font-family: var(--display); font-size: 1.05rem; min-width: 120px; }
     .notes { margin: 0; max-width: none; }
+    .second-chance { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--rule-2); }
+    .second-chance p { margin: 6px 0 0; }
   `],
 })
 export class MatchDialogComponent implements OnInit {
@@ -222,6 +231,7 @@ export class MatchDialogComponent implements OnInit {
   private toast = inject(ToastService);
   private confirm = inject(ConfirmService);
   private unpaid = inject(UnpaidCheckService);
+  private cdr = inject(ChangeDetectorRef);
 
   m = input.required<MatchView>();
   board = input.required<Board>();
@@ -241,6 +251,8 @@ export class MatchDialogComponent implements OnInit {
   sets: (number | null)[][] = [[null, null], [null, null], [null, null]];
   walkover = false;
   woWinner: string | null = null;
+  /** W.O.: la pareja que gana conserva su sitio en consolación (ver second-chance.ts). */
+  secondChance = false;
   date: string | null = null;
   time = '';
   court: string | null = null;
@@ -275,6 +287,7 @@ export class MatchDialogComponent implements OnInit {
     (m.score ?? []).forEach((s, i) => { if (i < 3) this.sets[i] = [s[0], s[1]]; });
     this.walkover = m.status === 'WALKOVER';
     this.woWinner = m.winnerPairId ?? null;
+    this.secondChance = consolationGiven(this.cat(), m);
     this.date = m.playDate ?? null;
     this.time = hhmm(m.startTime) || '';
     this.court = m.courtId ?? this.courts().find(c => !c.busy)?.id ?? null;
@@ -361,17 +374,64 @@ export class MatchDialogComponent implements OnInit {
     await this.run(() => this.api.stopMatch(this.m().id), tr('Partido quitado de la pista'));
   }
 
+  canSecondChance() { return canGiveConsolation(this.cat(), this.m(), this.woWinner); }
+  winnerPair() { return this.woWinner === this.p1()?.id ? this.p1() : this.p2(); }
+  absentPair() { return this.woWinner === this.p1()?.id ? this.p2() : this.p1(); }
+
   async saveResult() {
-    let body: { sets?: number[][]; walkover: boolean; winnerPairId?: string };
+    let body: { sets?: number[][]; walkover: boolean; winnerPairId?: string; secondChance?: boolean };
+    const second = this.walkover && this.secondChance && this.canSecondChance();
     if (this.walkover) {
       if (!this.woWinner) { this.toast.error(tr('Elige qué pareja gana por W.O.')); return; }
-      body = { walkover: true, winnerPairId: this.woWinner };
+      body = { walkover: true, winnerPairId: this.woWinner, secondChance: second };
     } else {
       const sets = this.sets.filter(s => s[0] !== null && s[0] !== undefined && s[1] !== null && s[1] !== undefined && (s[0] as unknown) !== '' && (s[1] as unknown) !== '')
         .map(s => [Number(s[0]), Number(s[1])]);
+      if (looksLikeNoShow(sets)) {
+        const [winner, absent] = sets[0][0] === 6 ? [this.p1(), this.p2()] : [this.p2(), this.p1()];
+        if (canGiveConsolation(this.cat(), this.m(), winner?.id) && !(await this.confirm.ask({
+          title: tr('¿Se ha jugado este partido?'),
+          message: tr('Si {q} no se ha presentado, ponlo como W.O. Así {p} podrá ir a consolación si pierde su siguiente partido.', { p: this.label(winner), q: this.label(absent) }),
+          ok: tr('Sí, se ha jugado'), cancel: tr('Ponerlo como W.O.') }))) {
+          this.walkover = true;
+          this.woWinner = winner!.id;
+          this.secondChance = true;
+          this.cdr.markForCheck(); // sin Zone.js: walkover no es una señal
+          return;
+        }
+      }
       body = { walkover: false, sets };
     }
-    await this.run(() => this.api.saveResult(this.m().id, body), tr('Resultado guardado'));
+    await this.run(async () => {
+      await this.api.saveResult(this.m().id, body);
+      if (second) await this.moveConsolation();
+    }, tr('Resultado guardado'));
+  }
+
+  /** El partido de consolación tiene que empezar cuando la pareja del W.O. acabe el siguiente: propone la hora y el club decide. */
+  private async moveConsolation() {
+    // el resultado ya está guardado: un fallo aquí se avisa, pero no lo deshace
+    try {
+      const s = await this.api.secondChance(this.m().id);
+      if (!s) return;
+      const v = { n: s.number, a: s.afterNumber };
+      const last = s.lastRound ? '\n\n' + tr('Es la final de consolación: si esta pareja gana P{a}, su rival de P{n} se quedará sin ese partido.', v) : '';
+      if (!s.needed) {
+        if (last) await this.confirm.ask({ title: tr('Opción de consolación guardada'), message: last.trim(), ok: tr('Entendido'), cancel: '' });
+        return;
+      }
+      const from = `${this.dayLabel(s.fromDate!)} ${hhmm(s.fromTime)}`;
+      if (!s.toDate || !s.toTime) {
+        await this.confirm.ask({ title: tr('P{n} necesita otra hora', v), ok: tr('Entendido'), cancel: '',
+          message: tr('P{n} ({d}) tiene que jugarse después de P{a} y no hay ningún hueco libre antes de la ronda siguiente. Cámbiale la hora a mano en «Día y hora».', { ...v, d: from }) + last });
+        return;
+      }
+      const to = `${this.dayLabel(s.toDate)} ${hhmm(s.toTime)}`;
+      if (!(await this.confirm.ask({ title: tr('¿Cambiar la hora de P{n}?', v), ok: tr('Cambiar la hora'), cancel: tr('Dejarlo como está'),
+        message: tr('P{n} es el partido de consolación de esta pareja y tiene que jugarse después de P{a}.', v) + `\n\n${from}  →  ${to}` + last }))) return;
+      const locked = this.cat()?.matches.find(x => x.id === s.matchId)?.locked ?? false;
+      await this.api.scheduleMatch(s.matchId, { playDate: s.toDate, startTime: s.toTime, locked });
+    } catch (e) { this.toast.error(e); }
   }
 
   async clear() {

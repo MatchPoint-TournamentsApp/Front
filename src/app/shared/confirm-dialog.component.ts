@@ -15,7 +15,7 @@ import { TrPipe } from '../core/tr.pipe';
           <h3 id="confirm-title">{{ q.title }}</h3>
           @if (q.message) { <p id="confirm-msg">{{ q.message }}</p> }
           <div class="modal-foot">
-            <button class="btn ghost" (click)="c.answer(false)">{{ 'Cancelar' | tr }}</button>
+            @if (q.cancel !== '') { <button class="btn ghost" (click)="c.answer(false)">{{ q.cancel ?? ('Cancelar' | tr) }}</button> }
             <button #okBtn class="btn" [class.danger-solid]="q.danger" (click)="c.answer(true)">{{ q.ok ?? ('Continuar' | tr) }}</button>
           </div>
         </div>

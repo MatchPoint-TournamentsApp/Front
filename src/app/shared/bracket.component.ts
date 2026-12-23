@@ -83,7 +83,8 @@ export class BracketComponent {
 
   pairs = computed(() => new Map<string, BoardPair>(this.board().pairs.map(p => [p.id, p])));
   /** Ancho de tarjeta y letra de los nombres, iguales en toda la categoría. */
-  fit = computed(() => boardFit(this.board().pairs));
+  fit = computed(() => boardFit(this.board().pairs,
+    this.board().matches.flatMap(m => [m.slot1, m.slot2]).filter(s => s.onlyPairId && !s.pairId && !s.empty).map(s => s.placeholder ?? '')));
   cardVars = computed(() => cardVars(this.fit()));
 
   finals = computed(() => this.board().matches.filter(m => m.stage === 'FINAL' || m.stage === 'CONSOLATION_FINAL'));

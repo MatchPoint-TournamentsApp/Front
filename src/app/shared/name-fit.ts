@@ -39,15 +39,21 @@ export function measureName(text: string): number | null {
   return (ctx.measureText(text.toUpperCase()).width + text.length * LETTER_SPACING * NAME_FONT) * 1.03;
 }
 
-/** Ancho de tarjeta y letra de una categoría según sus parejas. */
-export function boardFit(pairs: BoardPair[]): BoardFit {
+/**
+ * Ancho de tarjeta y letra de una categoría según sus parejas. `waits`: textos largos de huecos por decidir («X - Y si pierden
+ * P12»): ensanchan la tarjeta hasta el máximo, pero no reducen la letra.
+ */
+export function boardFit(pairs: BoardPair[], waits: string[] = []): BoardFit {
   let longest = 0;
   for (const p of pairs) {
     const w = measureName(`${p.player1} - ${p.player2}`);
     if (w === null) return DEFAULT_FIT;
     longest = Math.max(longest, w);
   }
-  return fitFor(longest);
+  const fit = fitFor(longest);
+  const wait = Math.max(0, ...waits.map(w => measureName(w) ?? 0));
+  const width = Math.min(CARD_MAX_W, Math.max(fit.width, Math.ceil(wait + CARD_FIXED)));
+  return wait && width > fit.width ? { width, font: fit.font } : fit;
 }
 
 /** Variables CSS para el contenedor de las tarjetas (las lee mp-match-card). */

@@ -120,7 +120,14 @@ export interface PairRequest {
   unavailabilities: Unavailability[]; status?: PairStatus;
 }
 
-export interface SlotView { pairId?: string; empty: boolean; placeholder?: string; sourceType: string; sourceMatchId?: string; }
+export interface SlotView { pairId?: string; empty: boolean; placeholder?: string; sourceType: string; sourceMatchId?: string;
+  /** Hueco de consolación cedido a la pareja (onlyPairId) que ganó por W.O. el partido woMatchId: lo ocupa si pierde el siguiente. */
+  onlyPairId?: string; woMatchId?: string; }
+/** Hora del partido de consolación de una pareja que pasó por W.O. (needed: con la de ahora no da tiempo; sin toDate: no hay hueco). */
+export interface SecondChance {
+  matchId: string; number: number; afterNumber: number; fromDate?: string; fromTime?: string;
+  needed: boolean; toDate?: string; toTime?: string; lastRound: boolean;
+}
 export interface MatchView {
   id: string; number: number; stage: Stage; drawLabel?: string; groupLabel?: string; round: number; position: number;
   roundName?: string; slot1: SlotView; slot2: SlotView; courtId?: string; courtName?: string; courtFeatured: boolean;

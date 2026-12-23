@@ -30,6 +30,7 @@ export function backLabel(s: string): string {
   if ((m = s.match(/^Ronda de (\d+)$/))) return tr('Ronda de {n}', { n: m[1] });
   if ((m = s.match(/^Ganador P(\d+)$/))) return tr('Ganador P{n}', { n: m[1] });
   if ((m = s.match(/^Perdedor P(\d+)$/))) return tr('Perdedor P{n}', { n: m[1] });
+  if ((m = s.match(/^(.+) si pierden P(\d+)$/))) return tr('{p} si pierden P{n}', { p: m[1], n: m[2] });
   if ((m = s.match(/^(\d+)º Grupo (.+)$/))) return tr('Grupo {g}, n.º {n}', { n: m[1], g: m[2] });
   return s;
 }
